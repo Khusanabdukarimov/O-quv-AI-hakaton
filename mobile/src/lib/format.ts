@@ -12,8 +12,10 @@ export const ago = (iso: string) => {
   if (h < 24) return `${h} soat`;
   const d = Math.round(h / 24);
   if (d < 7) return `${d} kun`;
-  if (d < 30) return `${Math.round(d / 7)} hafta`;
-  return `${Math.round(d / 30)} oy`;
+  // Bir haftadan eski — aniq sana
+  const dt = new Date(iso);
+  const mon = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'][dt.getMonth()];
+  return `${dt.getDate()}-${mon}` + (dt.getFullYear() !== new Date().getFullYear() ? ` ${dt.getFullYear()}` : '');
 };
 
 export const duration = (sec: number) => {
@@ -25,7 +27,7 @@ export const duration = (sec: number) => {
 };
 
 /** "linear-gradient(135deg,#F59E0B,#EF4444)" -> ["#F59E0B", "#EF4444"] */
-export const gradientColors = (css: string | undefined, fallback = ['#2563EB', '#0EA5E9']): [string, string] => {
+export const gradientColors = (css: string | undefined, fallback = ['#3E63DD', '#1E2F6B']): [string, string] => {
   const m = (css || '').match(/#[0-9a-fA-F]{3,8}/g);
   if (!m || m.length === 0) return [fallback[0], fallback[1]];
   return [m[0], m[1] ?? m[0]];

@@ -23,7 +23,7 @@ export default function App() {
               <Route path="profil" element={<Profile />} />
               <Route path="profil/:username" element={<Profile />} />
               <Route path="kirish" element={<Login />} />
-              <Route path="*" element={<div className="page narrow"><div className="card empty">Sahifa topilmadi</div></div>} />
+              <Route path="*" element={<div className="page narrow"><div className="empty"><b>Sahifa topilmadi</b></div></div>} />
             </Route>
           </Routes>
         </ToastProvider>

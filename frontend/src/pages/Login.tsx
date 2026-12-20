@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { errMsg, SUBJECTS } from '../utils'
+import { Segmented } from '../components/Segmented'
+
+const TABS = [['in', 'Kirish'], ['up', "Ro'yxatdan o'tish"]] as const
 
 export function Login() {
   const { login, register, mode } = useAuth()
@@ -23,31 +26,32 @@ export function Login() {
   }
 
   return (
-    <div className="page narrow auth-page">
+    <div className="page auth-page">
       <div className="card auth-card">
-        <h1>OquvAI ga xush kelibsiz</h1>
-        <p className="muted">O'qituvchilar hamjamiyati: fikrlar, shorts va to'liq video darslar.</p>
-        <div className="tabs">
-          <button className={'tab' + (tab === 'in' ? ' on' : '')} onClick={() => setTab('in')}>Kirish</button>
-          <button className={'tab' + (tab === 'up' ? ' on' : '')} onClick={() => setTab('up')}>Ro'yxatdan o'tish</button>
-        </div>
+        <span className="logo-mark">O</span>
+        <h1>{tab === 'in' ? 'Qaytganingizdan xursandmiz' : "OquvAI'ga qo'shiling"}</h1>
+        <p>O'qituvchilar hamjamiyati: fikrlar, shorts va to'liq video darslar.</p>
+        <Segmented items={TABS} value={tab} onChange={(t) => { setTab(t); setErr('') }} label="Kirish turi" />
         <form onSubmit={submit} className="form">
-          {tab === 'up' && <label>To'liq ism<input value={f.full_name} onChange={set('full_name')} required placeholder="Ism Familiya" /></label>}
-          <label>Username<input value={f.username} onChange={set('username')} required autoComplete="username" placeholder="masalan: dilnoza" /></label>
-          <label>Parol<input type="password" value={f.password} onChange={set('password')} required autoComplete={tab === 'in' ? 'current-password' : 'new-password'} minLength={6} /></label>
+          {tab === 'up' && <label className="field">To'liq ism<input value={f.full_name} onChange={set('full_name')} required placeholder="Ism Familiya" /></label>}
+          <label className="field">Username<input value={f.username} onChange={set('username')} required autoComplete="username" autoCapitalize="none" placeholder="masalan: dilnoza" /></label>
+          <label className="field">Parol<input type="password" value={f.password} onChange={set('password')} required autoComplete={tab === 'in' ? 'current-password' : 'new-password'} minLength={6} placeholder="Kamida 6 belgi" /></label>
           {tab === 'up' && (
-            <>
-              <label>Fan<select value={f.subject} onChange={set('subject')}><option value="">Tanlang</option>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</select></label>
+            <div className="auth-extra">
+              <label className="field">Fan<select value={f.subject} onChange={set('subject')}><option value="">Tanlang</option>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</select></label>
               <div className="row2">
-                <label>Sinflar<input value={f.grades} onChange={set('grades')} placeholder="5–9-sinf" /></label>
-                <label>Hudud<input value={f.region} onChange={set('region')} placeholder="Toshkent" /></label>
+                <label className="field">Sinflar<input value={f.grades} onChange={set('grades')} placeholder="5–9-sinf" /></label>
+                <label className="field">Hudud<input value={f.region} onChange={set('region')} placeholder="Toshkent" /></label>
               </div>
-            </>
+            </div>
           )}
-          {err && <p className="error">{err}</p>}
-          <button className="btn btn-block" disabled={busy}>{tab === 'in' ? 'Kirish' : "Ro'yxatdan o'tish"}</button>
+          {err && <p className="error" role="alert">{err}</p>}
+          <button className="btn btn-lg btn-block" disabled={busy}>{busy ? 'Kuting…' : tab === 'in' ? 'Kirish' : "Ro'yxatdan o'tish"}</button>
         </form>
-        <p className="muted small hint">Sinab ko'rish uchun: <b>dilnoza</b> / <b>parol123</b>{mode === 'demo' && ' (demo rejim)'}</p>
+        <div className="hint">
+          Sinab ko'rish: <button type="button" onClick={() => { setTab('in'); setF({ ...f, username: 'dilnoza', password: 'parol123' }) }}>dilnoza / parol123</button>
+          {mode === 'demo' && ' · demo rejim'}
+        </div>
       </div>
     </div>
   )

@@ -1,20 +1,25 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { api, Video } from '@/api';
 import { useAuth } from '@/auth';
 import { Comments } from '@/components/comments';
-import { Avatar, ErrorBox, Loading } from '@/components/ui';
+import { Sheet } from '@/components/sheet';
+import { Avatar, Chips, ErrorBox, Icon, IconName, Loading, PressableScale, tap } from '@/components/ui';
 import { count, gradientColors } from '@/lib/format';
 import { useLoad } from '@/lib/use-load';
-import { C } from '@/theme';
+import { EASE_OUT, SUBJECTS } from '@/theme';
 
 export default function ShortsScreen() {
   const { user } = useAuth();
-  const { data, setData, error, reload } = useLoad(() => api.videos({ kind: 'short' }), [user?.username]);
+  const insets = useSafeAreaInsets();
+  const [subject, setSubject] = useState('Hammasi');
+  const { data, setData, error, reload } = useLoad(() => api.videos({ kind: 'short', subject: subject === 'Hammasi' ? undefined : subject }), [user?.username, subject]);
   const [h, setH] = useState(0);
   const [active, setActive] = useState<string | null>(null);
   const [commentsFor, setCommentsFor] = useState<Video | null>(null);
@@ -28,6 +33,7 @@ export default function ShortsScreen() {
   const like = async (v: Video) => {
     if (!user) return router.push('/login');
     const on = !v.liked;
+    if (on) tap();
     update({ ...v, liked: on, like_count: v.like_count + (on ? 1 : -1) });
     try {
       const r = await api.likeVideo(v.id, on);
@@ -36,10 +42,11 @@ export default function ShortsScreen() {
       update(v);
     }
   };
+  const closeSheet = useCallback(() => setCommentsFor(null), []);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
-      {error ? <ErrorBox message={error} onRetry={reload} /> : !data || !h ? <Loading /> : (
+      {error ? <ErrorBox message={error} onRetry={reload} /> : !data || !h ? <Loading dark /> : (
         <FlatList
           data={data.items}
           keyExtractor={(v) => v.id}
@@ -54,116 +61,106 @@ export default function ShortsScreen() {
           )}
         />
       )}
-      <Modal visible={!!commentsFor} animationType="slide" transparent onRequestClose={() => setCommentsFor(null)}>
-        <Pressable style={s.backdrop} onPress={() => setCommentsFor(null)} />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
-          <View style={s.sheetHead}>
-            <Text style={{ fontWeight: '700', fontSize: 16, color: C.ink }}>Izohlar</Text>
-            <Pressable onPress={() => setCommentsFor(null)} hitSlop={10}><Text style={{ fontSize: 20, color: C.mut }}>✕</Text></Pressable>
-          </View>
-          <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-            {commentsFor ? (
-              <Comments target="video" id={commentsFor.id} onAdded={() => update({ ...commentsFor, comment_count: commentsFor.comment_count + 1 })} />
-            ) : null}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+      <View style={[s.topChips, { paddingTop: insets.top + 4 }]} pointerEvents="box-none">
+        <Chips dark items={['Hammasi', ...SUBJECTS.slice(0, 5)]} value={subject} onChange={setSubject} />
+      </View>
+      <Sheet dark open={!!commentsFor} onClose={closeSheet} title={commentsFor ? `Izohlar · ${commentsFor.comment_count}` : 'Izohlar'}>
+        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
+          {commentsFor ? (
+            <Comments dark target="video" id={commentsFor.id} onAdded={() => { const n = { ...commentsFor, comment_count: commentsFor.comment_count + 1 }; update(n); setCommentsFor(n); }} />
+          ) : null}
+        </ScrollView>
+      </Sheet>
     </View>
   );
 }
 
 function Short({ video, height, active, onLike, onComments }: { video: Video; height: number; active: boolean; onLike: () => void; onComments: () => void }) {
-  const insets = useSafeAreaInsets();
   const [paused, setPaused] = useState(false);
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
   const [a, b] = gradientColors(video.poster_gradient);
+  const D = Math.max(video.duration_sec, 5) * 1000;
+
+  // Doimiy harakat — linear. Pauzada joyida to'xtaydi, davom etganda shu joydan.
+  const run = useCallback((from: number) => {
+    progress.set(from);
+    progress.set(withTiming(1, { duration: (1 - from) * D, easing: Easing.linear }, (f) => { if (f) scheduleOnRN(run, 0); }));
+  }, [D, progress]);
 
   useEffect(() => {
-    if (!active) {
-      progress.setValue(0);
-      setPaused(false);
-      return;
-    }
-    if (paused) return;
-    let stopped = false;
-    const run = (from: number) => {
-      progress.setValue(from);
-      Animated.timing(progress, { toValue: 1, duration: (1 - from) * Math.max(video.duration_sec, 5) * 1000, easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
-        if (finished && !stopped) run(0);
-      });
-    };
-    progress.stopAnimation((v) => run(v >= 1 ? 0 : v));
-    return () => {
-      stopped = true;
-      progress.stopAnimation();
-    };
-  }, [active, paused, progress, video.duration_sec]);
+    if (!active) { cancelAnimation(progress); progress.set(0); setPaused(false); return; }
+    if (paused) { cancelAnimation(progress); return; }
+    run(progress.get() >= 1 ? 0 : progress.get());
+    return () => cancelAnimation(progress);
+  }, [active, paused, run, progress]);
 
+  // Pauza belgisi: 0.9 → 1 + opacity, 180ms ease-out (hech qachon scale(0) dan emas)
+  const pv = useSharedValue(0);
+  useEffect(() => { pv.set(withTiming(paused ? 1 : 0, { duration: 180, easing: EASE_OUT })); }, [paused, pv]);
+  const pauseStyle = useAnimatedStyle(() => ({ opacity: pv.get(), transform: [{ scale: 0.9 + pv.get() * 0.1 }] }));
+  const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.get() }] }));
   const share = () => Share.share({ message: `${video.title} — OquvAI` }).catch(() => {});
 
   return (
     <Pressable style={{ height }} onPress={() => setPaused((p) => !p)}>
       <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent', 'transparent', 'rgba(0,0,0,0.7)']} locations={[0, 0.2, 0.5, 1]} style={StyleSheet.absoluteFill} />
       <View style={s.center}>
         <Text style={s.bigSubject}>{video.subject}</Text>
-        <Text style={s.grade}>{video.grade}</Text>
-        {paused ? <View style={s.pause}><Text style={{ color: '#fff', fontSize: 34, marginLeft: 6 }}>▶</Text></View> : null}
-      </View>
-
-      <View style={[s.top, { paddingTop: insets.top + 8 }]}>
-        <Text style={s.topTitle}>Shorts</Text>
+        {video.grade ? <Text style={s.grade}>{video.grade}</Text> : null}
+        <Animated.View style={[s.pause, pauseStyle]} pointerEvents="none">
+          <Icon name="play" size={30} color="#fff" />
+        </Animated.View>
       </View>
 
       <View style={s.side}>
-        <View style={{ alignItems: 'center' }}>
-          <Avatar user={video.author} size={46} />
-        </View>
-        <SideBtn label={count(video.like_count)} icon={video.liked ? '♥' : '♡'} color={video.liked ? '#F43F5E' : '#fff'} onPress={onLike} />
-        <SideBtn label={count(video.comment_count)} icon="💬" onPress={onComments} />
-        <SideBtn label="Ulashish" icon="↗" onPress={share} />
+        <SideBtn label={count(video.like_count)} icon="heart" on={video.liked} onPress={onLike} />
+        <SideBtn label={count(video.comment_count)} icon="message-circle" onPress={onComments} />
+        <SideBtn label="Ulashish" icon="share" onPress={share} />
       </View>
 
       <View style={s.bottom}>
-        <Text style={s.author} onPress={() => router.push(`/user/${video.author.username}`)}>@{video.author.username} · {video.author.full_name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Avatar user={video.author} size={30} />
+          <Text style={s.author} onPress={() => router.push(`/user/${video.author.username}`)}>{video.author.full_name}</Text>
+        </View>
         <Text style={s.caption} numberOfLines={3}>{video.title}</Text>
-        {video.tags.length ? <Text style={s.tags}>{video.tags.map((t) => '#' + t).join(' ')}</Text> : null}
-        <Text style={s.views}>{count(video.views)} marta ko'rildi</Text>
+        <Text style={s.meta}>{video.tags.slice(0, 3).map((t) => '#' + t).join('  ')}{video.tags.length ? '  ·  ' : ''}{count(video.views)} ko'rish</Text>
       </View>
 
       <View style={s.track}>
-        <Animated.View style={[s.bar, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+        <Animated.View style={[s.bar, bar]} />
       </View>
     </Pressable>
   );
 }
 
-function SideBtn({ icon, label, onPress, color = '#fff' }: { icon: string; label: string; onPress: () => void; color?: string }) {
+
+function SideBtn({ icon, label, onPress, on }: { icon: IconName; label: string; onPress: () => void; on?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={{ alignItems: 'center' }} hitSlop={6} accessibilityLabel={label}>
-      <Text style={{ fontSize: 30, color }}>{icon}</Text>
+    <PressableScale scale={0.9} onPress={onPress} style={{ alignItems: 'center', gap: 4 }} hitSlop={6} accessibilityLabel={label} accessibilityState={{ selected: !!on }}>
+      <View style={[s.ring, on && { backgroundColor: '#fff' }]}>
+        <Icon name={icon} size={22} color={on ? '#E5484D' : '#fff'} />
+      </View>
       <Text style={s.sideLabel}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
-const shadow = { textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } };
+const shadow = { textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } };
 const s = StyleSheet.create({
+  topChips: { position: 'absolute', top: 0, left: 0, right: 0 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  bigSubject: { color: 'rgba(255,255,255,0.9)', fontSize: 34, fontWeight: '800', textAlign: 'center' },
-  grade: { color: 'rgba(255,255,255,0.75)', fontSize: 16, marginTop: 6 },
-  pause: { position: 'absolute', width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
-  top: { position: 'absolute', top: 0, left: 16, right: 16 },
-  topTitle: { color: '#fff', fontSize: 20, fontWeight: '800', ...shadow },
-  side: { position: 'absolute', right: 12, bottom: 110, gap: 20, alignItems: 'center' },
-  sideLabel: { color: '#fff', fontSize: 12, fontWeight: '600', marginTop: 2, ...shadow },
-  bottom: { position: 'absolute', left: 16, right: 88, bottom: 24, gap: 6 },
-  author: { color: '#fff', fontWeight: '700', fontSize: 15, ...shadow },
-  caption: { color: '#fff', fontSize: 15, lineHeight: 21, ...shadow },
-  tags: { color: '#DBEAFE', fontSize: 14, ...shadow },
-  views: { color: 'rgba(255,255,255,0.8)', fontSize: 12, ...shadow },
-  track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: 'rgba(255,255,255,0.25)' },
-  bar: { height: 3, backgroundColor: '#fff' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: { maxHeight: '70%', minHeight: '50%', backgroundColor: C.card, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: C.line },
+  bigSubject: { color: '#fff', fontSize: 34, fontWeight: '700', letterSpacing: -1, textAlign: 'center', ...shadow },
+  grade: { color: 'rgba(255,255,255,0.7)', fontSize: 15, marginTop: 6 },
+  pause: { position: 'absolute', width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', paddingLeft: 4 },
+  side: { position: 'absolute', right: 10, bottom: 28, gap: 16, alignItems: 'center' },
+  ring: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  sideLabel: { color: '#fff', fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'], ...shadow },
+  bottom: { position: 'absolute', left: 16, right: 84, bottom: 24, gap: 8 },
+  author: { color: '#fff', fontWeight: '600', fontSize: 15, ...shadow },
+  caption: { color: '#fff', fontSize: 15, lineHeight: 21, fontWeight: '500', ...shadow },
+  meta: { color: 'rgba(255,255,255,0.7)', fontSize: 13, ...shadow },
+  track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, backgroundColor: 'rgba(255,255,255,0.2)' },
+  bar: { height: 2, backgroundColor: '#fff', transformOrigin: 'left' },
 });

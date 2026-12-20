@@ -10,10 +10,11 @@ import { C } from '@/theme';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { PostCard } from './post-card';
-import { Avatar, Button, Empty, ErrorBox, Loading, T } from './ui';
+import { Avatar, Button, Empty, ErrorBox, Icon, Loading, PressableScale, Segmented, T } from './ui';
 import { VideoCard } from './video-row';
 
 type Tab = 'posts' | 'shorts' | 'videos';
+const TABS = [['posts', 'Fikrlar'], ['shorts', 'Shorts'], ['videos', 'Videolar']] as const;
 type Row = { kind: 'post'; p: Post } | { kind: 'video'; v: Video } | { kind: 'grid'; vs: Video[] };
 
 export function ProfileView({ username, own }: { username: string; own?: boolean }) {
@@ -51,17 +52,11 @@ export function ProfileView({ username, own }: { username: string; own?: boolean
     <FlatList
       data={list.data ?? []}
       keyExtractor={(r, i) => (r.kind === 'post' ? r.p.id : r.kind === 'video' ? r.v.id : `g${i}`)}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={() => { prof.reload(); list.reload(); }} tintColor={C.pri} />}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => { prof.reload(); list.reload(); }} tintColor={C.text3} />}
       ListHeaderComponent={
         <View>
           <Header u={u} isMe={isMe} own={own} onFollow={follow} onLogout={logout} />
-          <View style={s.tabs}>
-            {([['posts', 'Fikrlar'], ['shorts', 'Shorts'], ['videos', 'Videolar']] as const).map(([k, l]) => (
-              <Pressable key={k} style={[s.tab, tab === k && s.tabOn]} onPress={() => setTab(k)}>
-                <Text style={[s.tabText, tab === k && { color: C.ink, fontWeight: '700' }]}>{l}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Segmented items={TABS} value={tab} onChange={setTab} style={{ marginHorizontal: 16, marginTop: 16, marginBottom: 4 }} />
           {tab !== 'posts' ? <View style={{ height: 12 }} /> : null}
         </View>
       }
@@ -70,7 +65,7 @@ export function ProfileView({ username, own }: { username: string; own?: boolean
         item.kind === 'video' ? <VideoCard video={item.v} /> :
         <View style={s.grid}>{item.vs.map((v) => <ShortTile key={v.id} v={v} />)}{Array.from({ length: 3 - item.vs.length }).map((_, i) => <View key={i} style={{ flex: 1 }} />)}</View>
       }
-      ListEmptyComponent={list.loading ? <Loading /> : list.error ? <ErrorBox message={list.error} onRetry={list.reload} /> : <Empty>{isMe ? "Hali hech narsa joylamadingiz." : "Hali hech narsa yo'q."}</Empty>}
+      ListEmptyComponent={list.loading ? <Loading /> : list.error ? <ErrorBox message={list.error} onRetry={list.reload} /> : <Empty icon={tab === 'posts' ? 'message-circle' : 'video'} title={isMe ? 'Hali hech narsa joylamadingiz' : "Hali hech narsa yo'q"} />}
     />
   );
 }
@@ -78,35 +73,42 @@ export function ProfileView({ username, own }: { username: string; own?: boolean
 function ShortTile({ v }: { v: Video }) {
   const [a, b] = gradientColors(v.poster_gradient);
   return (
-    <Pressable style={{ flex: 1 }} onPress={() => router.push('/shorts')}>
+    <PressableScale scale={0.97} style={{ flex: 1 }} onPress={() => router.push('/shorts')}>
       <LinearGradient colors={[a, b]} style={s.tile}>
-        <Text style={s.tileText} numberOfLines={3}>{v.title}</Text>
-        <Text style={s.tileViews}>▶ {count(v.views)}</Text>
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.55)']} style={StyleSheet.absoluteFill} />
+        <View />
+        <View style={{ gap: 4 }}>
+          <Text style={s.tileText} numberOfLines={3}>{v.title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="play" size={11} color="#fff" /><Text style={s.tileViews}>{count(v.views)}</Text></View>
+        </View>
       </LinearGradient>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 function Header({ u, isMe, own, onFollow, onLogout }: { u: User; isMe: boolean; own?: boolean; onFollow: () => void; onLogout: () => void }) {
   return (
     <View style={s.head}>
-      <View style={[s.cover, { backgroundColor: u.avatar_color }]} />
-      <View style={{ paddingHorizontal: 16, marginTop: -36, gap: 10 }}>
+      <LinearGradient colors={[u.avatar_color || C.accent, '#1B1B1B']} start={{ x: 0, y: 0 }} end={{ x: 1.4, y: 1.4 }} style={s.cover} />
+      <View style={{ paddingHorizontal: 16, marginTop: -38, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <View style={s.avRing}><Avatar user={u} size={76} link={false} /></View>
-          {isMe ? (own ? <Button small ghost title="Chiqish" onPress={onLogout} /> : null) : (
-            <Button small title={u.is_following ? 'Obunadasiz' : "Obuna bo'lish"} ghost={u.is_following} onPress={onFollow} />
+          {isMe ? (own ? <Button small kind="secondary" title="Chiqish" icon="log-out" onPress={onLogout} /> : null) : (
+            <Button small title={u.is_following ? 'Obunadasiz' : "Obuna bo'lish"} kind={u.is_following ? 'secondary' : 'primary'} onPress={onFollow} />
           )}
         </View>
-        <View>
-          <Text style={T.h1}>{u.full_name}</Text>
-          <Text style={T.mut}>@{u.username}{u.role === 'teacher' ? ' · O\'qituvchi' : ' · O\'quvchi'}</Text>
+        <View style={{ gap: 2 }}>
+          <Text style={[T.h1, { fontSize: 22 }]}>{u.full_name}</Text>
+          <Text style={T.mut}>@{u.username} · {u.role === 'teacher' ? "O'qituvchi" : "O'quvchi"}</Text>
         </View>
+        {u.bio ? <Text style={[T.body, { color: C.text2 }]}>{u.bio}</Text> : null}
         {u.subject || u.grades || u.region ? (
-          <Text style={{ color: C.ink }}>{[u.subject, u.grades, u.region && `📍 ${u.region}`].filter(Boolean).join(' · ')}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {[u.subject, u.grades].filter(Boolean).map((x) => <Text key={x} style={s.fact}>{x}</Text>)}
+            {u.region ? <View style={[s.factRow]}><Icon name="map-pin" size={11} color={C.text2} /><Text style={{ fontSize: 12, color: C.text2 }}>{u.region}</Text></View> : null}
+          </View>
         ) : null}
-        {u.bio ? <Text style={T.body}>{u.bio}</Text> : null}
-        <View style={{ flexDirection: 'row', gap: 18 }}>
+        <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
           <Stat n={u.followers_count} l="obunachi" />
           <Stat n={u.following_count} l="obuna" />
           <Stat n={u.posts_count} l="fikr" />
@@ -118,19 +120,17 @@ function Header({ u, isMe, own, onFollow, onLogout }: { u: User; isMe: boolean; 
 }
 
 const Stat = ({ n, l }: { n: number; l: string }) => (
-  <Text style={T.mut}><Text style={{ color: C.ink, fontWeight: '700' }}>{count(n)}</Text> {l}</Text>
+  <Text style={T.mut}><Text style={{ color: C.text, fontWeight: '600' }}>{count(n)}</Text> {l}</Text>
 );
 
 const s = StyleSheet.create({
-  head: { backgroundColor: C.card, paddingBottom: 16 },
-  cover: { height: 90, opacity: 0.85 },
-  avRing: { borderWidth: 4, borderColor: C.card, borderRadius: 44 },
-  tabs: { flexDirection: 'row', backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.line, borderTopWidth: 1, borderTopColor: C.line },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: C.pri },
-  tabText: { color: C.mut, fontSize: 15 },
-  grid: { flexDirection: 'row', gap: 4, paddingHorizontal: 4, marginBottom: 4 },
-  tile: { aspectRatio: 9 / 16, borderRadius: 8, padding: 8, justifyContent: 'space-between' },
-  tileText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  tileViews: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  head: { backgroundColor: C.surface, paddingBottom: 18, marginHorizontal: 16, marginTop: 16, borderRadius: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.hairlineStrong },
+  cover: { height: 100 },
+  avRing: { borderWidth: 4, borderColor: C.surface, borderRadius: 44 },
+  fact: { fontSize: 12, color: C.text2, backgroundColor: C.surface2, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
+  factRow: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.surface2, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  grid: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, marginBottom: 6 },
+  tile: { aspectRatio: 9 / 16, borderRadius: 12, padding: 10, justifyContent: 'space-between', overflow: 'hidden' },
+  tileText: { color: '#fff', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  tileViews: { color: '#fff', fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });

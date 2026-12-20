@@ -7,6 +7,7 @@ import { useToast } from '../toast'
 import { errMsg, fmtCount, fmtDuration, timeAgo } from '../utils'
 import { Avatar } from '../components/Avatar'
 import { Comments } from '../components/Comments'
+import { Empty } from '../components/Empty'
 import { IconBack, IconHeart, IconShare } from '../components/Icons'
 import { Poster } from '../components/Poster'
 import { VideoCard } from '../components/VideoCard'
@@ -36,7 +37,7 @@ export function VideoPage() {
     return () => { live = false }
   }, [id])
 
-  if (error) return <div className="page wide"><div className="card empty">{error} <Link to="/videolar">Videolarga qaytish</Link></div></div>
+  if (error) return <div className="page wide"><Empty title="Video topilmadi">{error} <Link to="/videolar" className="text-link">Videolarga qaytish</Link></Empty></div>
   if (!v) return <div className="page wide"><div className="skeleton player-skel" /></div>
 
   const like = async () => {
@@ -57,22 +58,22 @@ export function VideoPage() {
 
   return (
     <div className="page wide video-page">
-      <button className="link-btn back" onClick={() => nav(-1)}><IconBack width={18} height={18} /> Orqaga</button>
+      <button className="link-btn back" onClick={() => nav(-1)}><IconBack width={16} height={16} /> Orqaga</button>
       <div className="video-layout">
         <div className="video-main">
           {v.video_url
             ? <video ref={player} className="player" src={mediaUrl(v.video_url)} poster={v.poster_url ? mediaUrl(v.poster_url) : undefined} controls playsInline />
-            : <div className="player"><Poster v={v} big showDuration={false} /><span className="player-note">Namunaviy video (fayl yuklanmagan)</span></div>}
+            : <div className="player"><Poster v={v} big showDuration={false} /><span className="player-note">Namunaviy video · fayl yuklanmagan</span></div>}
           <h1 className="video-title">{v.title}</h1>
           <div className="video-bar">
             <div className="video-author">
-              <Avatar user={v.author} size={42} />
+              <Avatar user={v.author} size={40} />
               <div>
                 <Link to={`/profil/${v.author.username}`} className="name">{v.author.full_name}</Link>
                 <div className="muted small">{v.author.subject}</div>
               </div>
               {user?.username !== v.author.username && following !== null && (
-                <button className={'btn btn-sm' + (following ? ' btn-ghost' : '')} onClick={follow}>{following ? 'Obunadasiz' : "Obuna bo'lish"}</button>
+                <button className={'btn btn-sm' + (following ? ' btn-secondary' : '')} onClick={follow}>{following ? 'Obunadasiz' : "Obuna bo'lish"}</button>
               )}
             </div>
             <div className="video-actions">
@@ -81,35 +82,37 @@ export function VideoPage() {
             </div>
           </div>
           <div className="card desc">
-            <div className="small"><b>{fmtCount(v.views)} marta ko'rilgan · {timeAgo(v.created_at)}</b></div>
+            <div className="desc-meta num">{fmtCount(v.views)} ko'rish · {timeAgo(v.created_at)}{v.grade && ` · ${v.grade}`}</div>
             <p>{v.description}</p>
-            {v.tags.length > 0 && <div className="small muted">{v.tags.map((t) => '#' + t.replace(/\s+/g, '')).join(' ')}</div>}
+            {v.tags.length > 0 && <div className="desc-tags small">{v.tags.map((t) => '#' + t.replace(/\s+/g, '')).join('  ')}</div>}
           </div>
 
           {v.chapters.length > 0 && (
-            <div className="card chapters">
-              <h2>Bo'limlar</h2>
-              <ol>
-                {v.chapters.map((c, i) => (
-                  <li key={i}><button className={'chapter' + (i === chapter ? ' on' : '')} onClick={() => seek(i)}><span className="ts">{fmtDuration(c.start)}</span> {c.title}</button></li>
-                ))}
-              </ol>
-              {ch && ch.points.length > 0 && (
-                <div className="keypoints">
-                  <h3>Asosiy fikrlar: {ch.title}</h3>
-                  <ul>{ch.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
-                </div>
-              )}
-            </div>
+            <section className="section">
+              <h2 className="section-title">Bo'limlar</h2>
+              <div className="card chapters">
+                <ol>
+                  {v.chapters.map((c, i) => (
+                    <li key={i}><button className={'chapter' + (i === chapter ? ' on' : '')} onClick={() => seek(i)} aria-current={i === chapter}><span className="ts">{fmtDuration(c.start)}</span> {c.title}</button></li>
+                  ))}
+                </ol>
+                {ch && ch.points.length > 0 && (
+                  <div className="keypoints">
+                    <h3>Asosiy fikrlar · {ch.title}</h3>
+                    <ul>{ch.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+                  </div>
+                )}
+              </div>
+            </section>
           )}
 
-          <div className="card">
-            <h2 className="h2">Izohlar · {v.comment_count}</h2>
+          <section className="section">
+            <h2 className="section-title">Izohlar <span className="muted num">{v.comment_count}</span></h2>
             <Comments target={v.id} kind="video" onCount={(d) => setV((x) => x && { ...x, comment_count: x.comment_count + d })} />
-          </div>
+          </section>
         </div>
         <aside className="video-side">
-          <h2 className="h2">Keyingi videolar</h2>
+          <h2 className="section-title" style={{ marginBottom: 0 }}>Keyingi videolar</h2>
           {related.map((r) => <VideoCard key={r.id} v={r} compact />)}
         </aside>
       </div>

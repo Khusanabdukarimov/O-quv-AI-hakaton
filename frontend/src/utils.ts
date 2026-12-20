@@ -14,9 +14,10 @@ export const timeAgo = (iso: string) => {
   if (h < 24) return `${h} soat oldin`
   const d = Math.round(h / 24)
   if (d < 7) return `${d} kun oldin`
-  if (d < 30) return `${Math.round(d / 7)} hafta oldin`
-  if (d < 365) return `${Math.round(d / 30)} oy oldin`
-  return `${Math.round(d / 365)} yil oldin`
+  // Bir haftadan eski sanalar — aniq sana ("340 kun oldin" o'rniga)
+  const dt = new Date(iso)
+  const mon = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'][dt.getMonth()]
+  return `${dt.getDate()}-${mon}` + (dt.getFullYear() !== new Date().getFullYear() ? ` ${dt.getFullYear()}` : '')
 }
 
 export const fmtDuration = (sec: number) => {

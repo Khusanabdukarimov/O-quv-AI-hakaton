@@ -30,41 +30,42 @@ export function Comments({ target, id, onAdded, dark }: { target: 'post' | 'vide
     }
   };
 
-  const ink = dark ? '#fff' : C.ink;
+  const ink = dark ? '#EDEDEC' : C.text;
+  const mut = dark ? '#7C7A75' : C.text3;
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 16 }}>
+      {loading && !data ? <Text style={[T.mut, { color: mut }]}>Yuklanmoqda…</Text> : null}
+      {data && data.items.length === 0 ? <Empty icon="message-circle" title="Hali izoh yo'q">Birinchi bo'lib fikr bildiring.</Empty> : null}
+      {data?.items.map((c) => (
+        <View key={c.id} style={s.item}>
+          <Avatar user={c.author} size={30} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[T.name, { fontSize: 14, color: ink }]}>
+              {c.author.full_name} <Text style={[T.mut, { color: mut }]}>· {ago(c.created_at)}</Text>
+            </Text>
+            <Text style={[T.body, { color: ink, fontSize: 14, lineHeight: 21 }]}>{c.text}</Text>
+          </View>
+        </View>
+      ))}
       <View style={s.row}>
         <TextInput
           value={text}
           onChangeText={setText}
           placeholder={user ? 'Izoh yozing…' : 'Izoh yozish uchun kiring'}
-          placeholderTextColor={C.mut}
-          style={[s.input, { color: ink }]}
+          placeholderTextColor={mut}
+          style={[s.input, { color: ink }, dark && { backgroundColor: '#262625' }]}
           maxLength={500}
           onSubmitEditing={() => text.trim() && send()}
           returnKeyType="send"
         />
-        <Button title="Yuborish" small onPress={send} disabled={busy || (!!user && !text.trim())} />
+        <Button title="Yuborish" small onPress={send} kind={dark ? 'accent' : 'primary'} disabled={busy || (!!user && !text.trim())} />
       </View>
-      {loading && !data ? <Text style={T.mut}>Yuklanmoqda…</Text> : null}
-      {data && data.items.length === 0 ? <Empty>Hali izoh yo'q. Birinchi bo'ling!</Empty> : null}
-      {data?.items.map((c) => (
-        <View key={c.id} style={s.item}>
-          <Avatar user={c.author} size={32} />
-          <View style={{ flex: 1 }}>
-            <Text style={[T.name, { fontSize: 14, color: ink }]}>
-              {c.author.full_name} <Text style={T.mut}>· {ago(c.created_at)}</Text>
-            </Text>
-            <Text style={[T.body, { color: ink }]}>{c.text}</Text>
-          </View>
-        </View>
-      ))}
     </View>
   );
 }
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15 },
+  input: { flex: 1, backgroundColor: C.surface2, borderRadius: 10, paddingHorizontal: 12, height: 38, fontSize: 15 },
   item: { flexDirection: 'row', gap: 10 },
 });

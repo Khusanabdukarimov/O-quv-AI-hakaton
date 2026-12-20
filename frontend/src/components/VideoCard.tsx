@@ -9,11 +9,13 @@ export function VideoCard({ v, compact }: { v: Video; compact?: boolean }) {
     <div className={'vcard' + (compact ? ' compact' : '')}>
       <Link to={`/videolar/${v.id}`} className="vcard-poster" aria-label={v.title}><Poster v={v} /></Link>
       <div className="vcard-meta">
-        {!compact && <Avatar user={v.author} size={36} />}
-        <div>
+        {!compact && <Avatar user={v.author} size={32} />}
+        <div style={{ minWidth: 0 }}>
           <Link to={`/videolar/${v.id}`} className="vcard-title">{v.title}</Link>
-          <div className="muted small"><Link to={`/profil/${v.author.username}`}>{v.author.full_name}</Link></div>
-          <div className="muted small">{fmtCount(v.views)} marta ko'rilgan · {timeAgo(v.created_at)}</div>
+          <div className="vcard-sub">
+            <Link to={`/profil/${v.author.username}`}>{v.author.full_name}</Link>
+            <div className="num">{fmtCount(v.views)} ko'rish · {timeAgo(v.created_at)}</div>
+          </div>
         </div>
       </div>
     </div>
