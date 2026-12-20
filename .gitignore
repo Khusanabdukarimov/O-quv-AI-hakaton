@@ -1,0 +1,20 @@
+# Umumiy
+node_modules/
+dist/
+build/
+.expo/
+web-build/
+*.log
+.env
+.env.local
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Backend (Go)
+backend/data/
+backend/uploads/
+backend/bin/
+*.db
+*.db-journal

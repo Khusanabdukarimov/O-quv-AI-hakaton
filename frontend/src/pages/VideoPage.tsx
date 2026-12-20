@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import type { Video } from '../types'
+import { api, mediaUrl } from '../api'
+import { useAuth } from '../auth'
+import { useToast } from '../toast'
+import { errMsg, fmtCount, fmtDuration, timeAgo } from '../utils'
+import { Avatar } from '../components/Avatar'
+import { Comments } from '../components/Comments'
+import { IconBack, IconHeart, IconShare } from '../components/Icons'
+import { Poster } from '../components/Poster'
+import { VideoCard } from '../components/VideoCard'
+
+export function VideoPage() {
+  const { id = '' } = useParams()
+  const { user } = useAuth()
+  const toast = useToast()
+  const nav = useNavigate()
+  const [v, setV] = useState<Video | null>(null)
+  const [error, setError] = useState('')
+  const [related, setRelated] = useState<Video[]>([])
+  const [chapter, setChapter] = useState(0)
+  const [following, setFollowing] = useState<boolean | null>(null)
+  const player = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    let live = true
+    setV(null); setError(''); setChapter(0); setFollowing(null)
+    window.scrollTo(0, 0)
+    api.video(id).then((x) => {
+      if (!live) return
+      setV(x)
+      api.user(x.author.username).then((u) => live && setFollowing(u.is_following)).catch(() => {})
+    }).catch((e) => live && setError(errMsg(e)))
+    api.videos({ kind: 'long' }).then((p) => live && setRelated(p.items.filter((x) => x.id !== id).slice(0, 6))).catch(() => {})
+    return () => { live = false }
+  }, [id])
+
+  if (error) return <div className="page wide"><div className="card empty">{error} <Link to="/videolar">Videolarga qaytish</Link></div></div>
+  if (!v) return <div className="page wide"><div className="skeleton player-skel" /></div>
+
+  const like = async () => {
+    if (!user) { nav('/kirish'); return }
+    const on = !v.liked
+    setV({ ...v, liked: on, like_count: v.like_count + (on ? 1 : -1) })
+    try { const r = await api.likeVideo(v.id, on); setV((x) => x && { ...x, ...r }) } catch (e) { setV(v); toast(errMsg(e)) }
+  }
+  const follow = async () => {
+    if (!user) { nav('/kirish'); return }
+    try { const r = await api.follow(v.author.username, !following); setFollowing(r.following); toast(r.following ? "Obuna bo'ldingiz" : 'Obuna bekor qilindi') } catch (e) { toast(errMsg(e)) }
+  }
+  const seek = (i: number) => {
+    setChapter(i)
+    if (player.current) { player.current.currentTime = v.chapters[i].start; player.current.play().catch(() => {}) }
+  }
+  const ch = v.chapters[chapter]
+
+  return (
+    <div className="page wide video-page">
+      <button className="link-btn back" onClick={() => nav(-1)}><IconBack width={18} height={18} /> Orqaga</button>
+      <div className="video-layout">
+        <div className="video-main">
+          {v.video_url
+            ? <video ref={player} className="player" src={mediaUrl(v.video_url)} poster={v.poster_url ? mediaUrl(v.poster_url) : undefined} controls playsInline />
+            : <div className="player"><Poster v={v} big showDuration={false} /><span className="player-note">Namunaviy video (fayl yuklanmagan)</span></div>}
+          <h1 className="video-title">{v.title}</h1>
+          <div className="video-bar">
+            <div className="video-author">
+              <Avatar user={v.author} size={42} />
+              <div>
+                <Link to={`/profil/${v.author.username}`} className="name">{v.author.full_name}</Link>
+                <div className="muted small">{v.author.subject}</div>
+              </div>
+              {user?.username !== v.author.username && following !== null && (
+                <button className={'btn btn-sm' + (following ? ' btn-ghost' : '')} onClick={follow}>{following ? 'Obunadasiz' : "Obuna bo'lish"}</button>
+              )}
+            </div>
+            <div className="video-actions">
+              <button className={'pill' + (v.liked ? ' liked' : '')} onClick={like} aria-pressed={v.liked}><IconHeart filled={v.liked} /> {fmtCount(v.like_count)}</button>
+              <button className="pill" onClick={() => navigator.clipboard?.writeText(location.href).then(() => toast('Havola nusxalandi'))}><IconShare /> Ulashish</button>
+            </div>
+          </div>
+          <div className="card desc">
+            <div className="small"><b>{fmtCount(v.views)} marta ko'rilgan · {timeAgo(v.created_at)}</b></div>
+            <p>{v.description}</p>
+            {v.tags.length > 0 && <div className="small muted">{v.tags.map((t) => '#' + t.replace(/\s+/g, '')).join(' ')}</div>}
+          </div>
+
+          {v.chapters.length > 0 && (
+            <div className="card chapters">
+              <h2>Bo'limlar</h2>
+              <ol>
+                {v.chapters.map((c, i) => (
+                  <li key={i}><button className={'chapter' + (i === chapter ? ' on' : '')} onClick={() => seek(i)}><span className="ts">{fmtDuration(c.start)}</span> {c.title}</button></li>
+                ))}
+              </ol>
+              {ch && ch.points.length > 0 && (
+                <div className="keypoints">
+                  <h3>Asosiy fikrlar: {ch.title}</h3>
+                  <ul>{ch.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="card">
+            <h2 className="h2">Izohlar · {v.comment_count}</h2>
+            <Comments target={v.id} kind="video" onCount={(d) => setV((x) => x && { ...x, comment_count: x.comment_count + d })} />
+          </div>
+        </div>
+        <aside className="video-side">
+          <h2 className="h2">Keyingi videolar</h2>
+          {related.map((r) => <VideoCard key={r.id} v={r} compact />)}
+        </aside>
+      </div>
+    </div>
+  )
+}
