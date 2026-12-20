@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turan edu AI — dizayn tizimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF8F3; --paper-2:#F3EEE5; --line:#E4DDCF;
+  --ink:#1E1B16; --ink-2:#5C564B; --ink-3:#8A8374;
+  --green:#1F5C55; --green-d:#174842; --green-l:#DCEBE8;
+  --chalk:#F2A541; --chalk-d:#D98A22; --chalk-l:#FCE9CB;
+  --red:#B4452F; --red-l:#F8E3DD;
+  --r-s:12px; --r:16px; --r-l:20px;
+  --shadow:0 1px 2px rgba(30,27,22,.06),0 2px 8px rgba(30,27,22,.04);
+  --font:'Manrope','Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper-2)}
+body{font-family:var(--font);color:var(--ink);font-size:16px;line-height:1.5;display:flex;justify-content:center;padding:24px 0}
+.phone{width:390px;max-width:100%;background:var(--paper);min-height:844px;padding:24px 20px 40px;position:relative;overflow:hidden}
+@media(min-width:430px){.phone{border-radius:28px;box-shadow:var(--shadow);border:1px solid var(--line)}}
+@media(max-width:429px){body{padding:0}}
+
+h1{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin-bottom:12px}
+h3{font-size:13px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+p.lead{color:var(--ink-2);margin-top:8px}
+section{padding-top:36px}
+section:first-of-type{padding-top:28px}
+.note{font-size:14px;color:var(--ink-2)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ranglar */
+.sw{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sw div{border-radius:var(--r-s);padding:12px;font-size:13px;font-weight:600;min-height:68px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end}
+.sw small{font-weight:500;opacity:.8}
+
+/* tipografiya */
+.t-h1{font-size:28px;font-weight:800;line-height:1.2}
+.t-h2{font-size:22px;font-weight:800}
+.t-body{font-size:16px}
+.t-small{font-size:14px;color:var(--ink-2)}
+
+/* tugmalar */
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:52px;padding:0 22px;border-radius:var(--r);border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.style-card:focus-visible,.field:focus-visible,.seg button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.btn-block{width:100%}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-d)}
+.btn-secondary{background:transparent;color:var(--green);border-color:var(--green)}
+.btn-secondary:hover{background:var(--green-l)}
+.btn-ai{background:var(--chalk);color:var(--ink)}
+.btn-ai:hover{background:var(--chalk-d)}
+.btn-text{background:none;color:var(--green);min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px}
+.btn[disabled]{background:var(--paper-2);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
+
+/* input */
+label.lbl{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.field{font:inherit;width:100%;min-height:52px;padding:12px 16px;border-radius:var(--r);border:2px solid var(--line);background:#fff;color:var(--ink)}
+.field::placeholder{color:var(--ink-3)}
+.field:focus{border-color:var(--green);outline:none}
+textarea.field{min-height:96px;resize:vertical}
+.hint{font-size:14px;color:var(--ink-2);margin-top:6px}
+.field.err{border-color:var(--red)}
+.hint.err{color:var(--red)}
+
+/* chip */
+.chip{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+
+/* segment */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper-2);border-radius:var(--r);padding:4px;gap:4px}
+.seg button{font:inherit;font-weight:700;font-size:15px;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--green-d);box-shadow:var(--shadow)}
+
+/* uslub kartochka — joy-to'ldiruvchi */
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.style-card{font:inherit;border:2px solid transparent;border-radius:var(--r);padding:0;background:#fff;cursor:pointer;overflow:hidden;text-align:left;box-shadow:var(--shadow)}
+.style-card .ph{aspect-ratio:4/3;display:flex;align-items:flex-end;padding:10px 12px;font-weight:800;font-size:17px}
+.style-card .cap{padding:8px 12px 10px;font-size:13px;color:var(--ink-2)}
+.style-card[aria-pressed="true"]{border-color:var(--green)}
+.ph-1{background:#F6C9A8;color:#5A2E10}
+.ph-2{background:#B9CFC2;color:#1B3A32}
+.ph-3{background:#F5E3A3;color:#4F3F08}
+.ph-4{background:#2F4A44;color:#EAF1EE}
+.sel-mark{display:none}
+.style-card[aria-pressed="true"] .sel-mark{display:inline-block;margin-left:auto;background:var(--green);color:#fff;border-radius:999px;font-size:12px;padding:2px 8px;font-weight:700}
+
+/* progress */
+.steps{display:flex;align-items:center;gap:12px}
+.steps .lab{font-weight:700;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.bar{flex:1;height:8px;background:var(--paper-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+
+/* yaratilmoqda — bo'r chizig'i */
+.gen{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:20px}
+.gen .stage{font-weight:700;margin-bottom:12px}
+.chalk{width:100%;height:24px;display:block}
+.chalk path{stroke:var(--chalk-d);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:320;stroke-dashoffset:320;animation:draw 2.4s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:320}60%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.chalk path{animation:none;stroke-dashoffset:0}.btn{transition:none}}
+
+/* toast */
+.toast{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:var(--r-s);padding:12px 16px;font-weight:600;font-size:15px}
+.toast.ok b{color:#9FD3C7}
+
+/* xato bloki */
+.errbox{background:var(--red-l);border:1px solid #E6BFB5;border-radius:var(--r);padding:16px}
+.errbox strong{display:block;color:#7E2B1B;margin-bottom:4px}
+.errbox p{color:#5C2A1F;font-size:15px;margin-bottom:12px}
+.errbox .btn{min-height:48px;background:#fff;border-color:var(--red);color:var(--red)}
+
+/* pastki menyu AI tugmasi + karta */
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:18px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:18px;margin-bottom:2px}
+.tile span{font-size:14px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<main class="phone">
+
+<h1>Turan edu AI</h1>
+<p class="lead">Dizayn tizimi · mobil 390 px</p>
+
+<section>
+  <h2>Ranglar</h2>
+  <div class="sw">
+    <div style="background:var(--paper)">Qog'oz<small>#FBF8F3 · fon</small></div>
+    <div style="background:var(--green);color:#fff;border-color:var(--green)">Doska yashil<small>#1F5C55 · asosiy</small></div>
+    <div style="background:var(--chalk)">Bo'r sariq<small>#F2A541 · faqat AI</small></div>
+    <div style="background:var(--ink);color:#fff;border-color:var(--ink)">Siyoh<small>#1E1B16 · matn</small></div>
+    <div style="background:var(--red-l);color:#7E2B1B">Xato<small>#B4452F</small></div>
+    <div style="background:var(--green-l);color:var(--green-d)">Tanlangan<small>#DCEBE8</small></div>
+  </div>
+  <p class="note" style="margin-top:10px">Sariq rang faqat "Yaratish" kabi AI harakatlarida ishlatiladi. Gradient yo'q.</p>
+</section>
+
+<section>
+  <h2>Shrift</h2>
+  <div class="stack">
+    <div class="t-h1">Fotosintez uchun rasm</div>
+    <div class="t-h2">Uslubni tanlang</div>
+    <div class="t-body">Asosiy matn — 16 px. O'zbekcha harflar: o‘, g‘, sh, ch, ng.</div>
+    <div class="t-small">Yordamchi matn — 14 px, faqat izoh uchun.</div>
+  </div>
+  <p class="note" style="margin-top:8px">Manrope (zaxira: Nunito Sans).</p>
+</section>
+
+<section>
+  <h2>Tugmalar</h2>
+  <div class="stack">
+    <button class="btn btn-primary btn-block">Davom etish</button>
+    <button class="btn btn-ai btn-block">Yaratish</button>
+    <button class="btn btn-secondary btn-block">Qayta yaratish</button>
+    <button class="btn btn-primary btn-block" disabled>Davom etish</button>
+    <div><button class="btn btn-text">Bekor qilish</button></div>
+  </div>
+  <p class="note" style="margin-top:10px">Balandlik 52 px. Bitta ekran — bitta asosiy tugma, pastda.</p>
+</section>
+
+<section>
+  <h2>Maydonlar</h2>
+  <div class="stack">
+    <div>
+      <label class="lbl" for="f1">Dars mavzusi</label>
+      <input class="field" id="f1" placeholder="Masalan: Fotosintez">
+      <p class="hint">Mavzuni oddiy so'z bilan yozing.</p>
+    </div>
+    <div>
+      <label class="lbl" for="f2">Tahrir</label>
+      <textarea class="field err" id="f2" aria-describedby="e2"></textarea>
+      <p class="hint err" id="e2">Nima o'zgartirilsin? Bir-ikki so'z yozing.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Chiplar va tanlov</h2>
+  <h3>Tayyor misollar</h3>
+  <div class="row" id="chips">
+    <button class="chip" aria-pressed="true">Fotosintez</button>
+    <button class="chip" aria-pressed="false">Kasrlar</button>
+    <button class="chip" aria-pressed="false">Quyosh tizimi</button>
+  </div>
+  <h3>Format</h3>
+  <div class="seg" id="seg">
+    <button aria-pressed="true">Kvadrat</button>
+    <button aria-pressed="false">Vertikal</button>
+    <button aria-pressed="false">Gorizontal</button>
+  </div>
+</section>
+
+<section>
+  <h2>Uslub kartochkasi</h2>
+  <div class="styles" id="styles">
+    <button class="style-card" aria-pressed="true"><div class="ph ph-1">Multfilm<span class="sel-mark">Tanlandi</span></div><div class="cap">1–4 sinf uchun</div></button>
+    <button class="style-card" aria-pressed="false"><div class="ph ph-2">Akvarel<span class="sel-mark">Tanlandi</span></div><div class="cap">Yumshoq ranglar</div></button>
+    <button class="style-card" aria-pressed="false"><div class="ph ph-3">Infografika<span class="sel-mark">Tanlandi</span></div><div class="cap">Sxema va raqamlar</div></button>
+    <button class="style-card" aria-pressed="false"><div class="ph ph-4">Doska<span class="sel-mark">Tanlandi</span></div><div class="cap">Bo'r bilan chizilgan</div></button>
+  </div>
+  <p class="note" style="margin-top:10px">Haqiqiy namuna rasmlar kelguncha rangli joy-to'ldiruvchi.</p>
+</section>
+
+<section>
+  <h2>Progress</h2>
+  <div class="stack">
+    <div class="steps"><span class="lab">2/4 qadam</span><div class="bar"><i style="width:50%"></i></div></div>
+    <div class="gen" role="status" aria-live="polite">
+      <div class="stage">AI mavzuni o'qiyapti…</div>
+      <svg class="chalk" viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 40 4, 70 22, 110 12 S 180 6, 215 14 S 285 20, 316 10"/></svg>
+      <p class="hint">Odatda 2–3 soniya.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Toast va xato</h2>
+  <div class="stack">
+    <div><span class="toast ok" role="status"><b>✓</b> Nusxalandi</span></div>
+    <div class="errbox" role="alert">
+      <strong>AI javob bermadi</strong>
+      <p>Kiritgan ma'lumotlaringiz saqlangan. Qayta urinib ko'ring.</p>
+      <button class="btn">Qayta urinish</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Kartochka</h2>
+  <div class="stack">
+    <div class="tile"><b>Dars uchun rasm</b><span>Mavzuni yozing — 4 ta variant chiqadi</span></div>
+    <div class="tile"><b>Bugun: 7/10 rasm</b><span>Limit ertaga yangilanadi</span></div>
+  </div>
+</section>
+
+</main>
+<script>
+// tanlov namunalari (faqat ko'rsatish uchun)
+function single(sel,attr){document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');}));}
+single('#chips .chip');single('#seg button');single('#styles .style-card');
+</script>
+</body>
+</html>
