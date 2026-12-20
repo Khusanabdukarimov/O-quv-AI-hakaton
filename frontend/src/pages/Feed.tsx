@@ -7,9 +7,10 @@ import { useToast } from '../toast'
 import { errMsg, fmtCount, SUBJECTS } from '../utils'
 import { Avatar } from '../components/Avatar'
 import { Empty } from '../components/Empty'
-import { IconComment, IconSparkle } from '../components/Icons'
+import { IconComment, IconPanel } from '../components/Icons'
 import { PostCard } from '../components/PostCard'
 import { Segmented } from '../components/Segmented'
+import { MessageButton } from '../chat/ui'
 
 const MAX = 1000
 const FEEDS = [['all', 'Hammasi'], ['following', 'Obunalar']] as const
@@ -49,15 +50,19 @@ export function Feed() {
     } catch (err) { toast(errMsg(err)) } finally { setBusy(false) }
   }
 
+  const [railOpen, setRailOpen] = useState(() => localStorage.getItem('oquv.rail') !== 'closed')
+  const toggleRail = () => setRailOpen((o) => { localStorage.setItem('oquv.rail', o ? 'closed' : 'open'); return !o })
   const left = MAX - text.length
   const pickFeed = (f: 'all' | 'following') => (f === 'following' && !user ? toast('Avval tizimga kiring') : setFeed(f))
 
   return (
-    <div className="page with-rail">
+    <div className="page with-rail" data-rail={railOpen ? 'open' : 'closed'}>
       <div className="page-col">
         <div className="page-head">
           <h1 className="page-title">Fikrlar</h1>
-          <p className="page-sub">O'qituvchilar tajriba, metod va savollarini ulashadigan joy.</p>
+          <button type="button" className="rail-toggle" onClick={toggleRail} aria-expanded={railOpen} aria-controls="feed-rail" title={railOpen ? 'Tavsiyalarni yopish' : 'Tavsiyalarni ochish'}>
+            <IconPanel width={18} height={18} /><span>Tavsiyalar</span>
+          </button>
         </div>
 
         {user ? (
@@ -80,7 +85,7 @@ export function Feed() {
         )}
 
         <div className="feed-controls">
-          <Segmented items={FEEDS} value={feed} onChange={pickFeed} label="Lenta" />
+          <Segmented items={FEEDS} value={feed} onPick={pickFeed} label="Lenta" />
           <div className="chips" role="group" aria-label="Fan bo'yicha filtr">
             {['', ...SUBJECTS].map((s) => <button key={s || 'all'} className={'chip' + (subject === s ? ' on' : '')} aria-pressed={subject === s} onClick={() => setSubject(s)}>{s || 'Barcha fanlar'}</button>)}
           </div>
@@ -108,7 +113,7 @@ function Rail({ onTag }: { onTag: (t: string) => void }) {
     return () => { live = false }
   }, [user])
   return (
-    <aside className="rail" aria-label="Tavsiyalar">
+    <aside className="rail" id="feed-rail" aria-label="Tavsiyalar">
       {list.length > 0 && (
         <div className="card rail-card">
           <div className="rail-title">Tanishing</div>
@@ -119,6 +124,7 @@ function Rail({ onTag }: { onTag: (t: string) => void }) {
                 <Link to={`/profil/${u.username}`} className="name">{u.full_name}</Link>
                 <span className="muted">{u.subject} · {fmtCount(u.followers_count)} obunachi</span>
               </div>
+              <MessageButton username={u.username} compact />
             </div>
           ))}
         </div>
@@ -126,10 +132,6 @@ function Rail({ onTag }: { onTag: (t: string) => void }) {
       <div className="card rail-card">
         <div className="rail-title">Ommabop teglar</div>
         <div className="rail-tags">{TAGS.map((t) => <button key={t} className="chip tag-pill" onClick={() => onTag(t.toLowerCase())}>#{t}</button>)}</div>
-      </div>
-      <div className="card rail-card" style={{ background: 'var(--accent-soft)', boxShadow: 'none' }}>
-        <div className="rail-title" style={{ color: 'var(--accent-text)', display: 'flex', gap: 6, alignItems: 'center' }}><IconSparkle width={15} height={15} /> Tez orada</div>
-        <p className="small" style={{ color: 'var(--text-2)' }}>O'qituvchilar uchun kurslar va obuna. Siz ham o'z kursingizni joylay olasiz.</p>
       </div>
     </aside>
   )

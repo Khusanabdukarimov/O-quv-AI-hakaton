@@ -21,6 +21,10 @@ type Config struct {
 	UploadDir   string
 	CORSOrigins []string // "*" — hammasi
 	MaxUpload   int64
+	// Google kirish va adminlar (bo'sh bo'lsa env'dan: GOOGLE_CLIENT_ID, ADMIN_EMAILS)
+	GoogleClientID string
+	TokenInfoURL   string
+	AdminEmails    []string
 }
 
 type Server struct {
@@ -33,6 +37,7 @@ func New(db *sql.DB, signer *auth.Signer, cfg Config) *Server {
 	if cfg.MaxUpload == 0 {
 		cfg.MaxUpload = 200 << 20
 	}
+	accountsDefaults(&cfg)
 	return &Server{db: db, signer: signer, cfg: cfg}
 }
 
@@ -47,6 +52,11 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("POST "+p+"/auth/register", s.register)
 	m.HandleFunc("POST "+p+"/auth/login", s.login)
 	m.HandleFunc("GET "+p+"/auth/me", s.requireAuth(s.me))
+	s.routesAccounts(m, p)  // auth_google.go, admin.go
+	s.routesChat(m, p)      // chat.go: xabarlar + SSE
+	s.routesAnalytics(m, p) // purchases.go, analytics.go
+	s.routesPayments(m, p)  // payments.go: karta/Click/Payme (test rejim)
+	s.routesKnowledge(m, p) // knowledge_admin.go: kitoblar bazasi holati / qayta yuklash
 
 	m.HandleFunc("GET "+p+"/users", s.listUsers)
 	m.HandleFunc("PATCH "+p+"/users/me", s.requireAuth(s.updateMe))
@@ -69,6 +79,7 @@ func (s *Server) Handler() http.Handler {
 
 	m.HandleFunc("GET "+p+"/videos", s.listVideos)
 	m.HandleFunc("POST "+p+"/videos", s.requireAuth(s.createVideo))
+	m.HandleFunc("GET "+p+"/videos/categories", s.videoCategories)
 	m.HandleFunc("GET "+p+"/videos/{id}", s.getVideo)
 	m.HandleFunc("DELETE "+p+"/videos/{id}", s.requireAuth(s.deleteVideo))
 	m.HandleFunc("POST "+p+"/videos/{id}/like", s.requireAuth(s.likeHandler("video", true)))
@@ -79,13 +90,23 @@ func (s *Server) Handler() http.Handler {
 	m.HandleFunc("DELETE "+p+"/comments/{id}", s.requireAuth(s.deleteComment))
 
 	m.HandleFunc("POST "+p+"/uploads", s.requireAuth(s.upload))
+
+	m.HandleFunc("POST "+p+"/ai/assist", s.requireAuth(s.aiAssist))
+	m.HandleFunc("POST "+p+"/ai/chat", s.requireAuth(s.aiChat))
+	m.HandleFunc("POST "+p+"/ai/video", s.requireAuth(s.aiVideo))
+	m.HandleFunc("GET "+p+"/ai/tts", s.requireAuth(s.aiTTS))
+	m.HandleFunc("GET "+p+"/ai/gaps", s.requireAuth(s.aiGaps))
+	m.HandleFunc("POST "+p+"/ai/montage/script", s.requireAuth(s.aiMontageScript))
+	m.HandleFunc("POST "+p+"/ai/montage", s.requireAuth(s.aiMontageStart))
+	m.HandleFunc("GET "+p+"/ai/montage", s.requireAuth(s.aiMontageList))
+	m.HandleFunc("GET "+p+"/ai/montage/{id}", s.requireAuth(s.aiMontageGet))
 	m.Handle("GET /uploads/", http.StripPrefix("/uploads/", http.FileServer(noDirFS{http.Dir(s.cfg.UploadDir)})))
 
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "not_found", "Yo'l topilmadi")
 	})
 
-	return s.logging(s.cors(s.optionalAuth(m)))
+	return s.logging(s.cors(s.optionalAuth(s.track(m)))) // track: purchases.go
 }
 
 // ---- middleware ----
@@ -116,9 +137,13 @@ func (s *Server) requireAuth(h http.HandlerFunc) http.HandlerFunc {
 			writeErr(w, 401, "unauthorized", "Avtorizatsiya talab qilinadi")
 			return
 		}
-		var exists bool
-		if err := s.db.QueryRow(`SELECT EXISTS(SELECT 1 FROM users WHERE id=?)`, id).Scan(&exists); err != nil || !exists {
+		var blocked bool
+		if err := s.db.QueryRow(`SELECT blocked FROM users WHERE id=?`, id).Scan(&blocked); err != nil {
 			writeErr(w, 401, "unauthorized", "Foydalanuvchi topilmadi")
+			return
+		}
+		if blocked {
+			writeErr(w, 403, "blocked", "Hisobingiz bloklangan")
 			return
 		}
 		h(w, r)

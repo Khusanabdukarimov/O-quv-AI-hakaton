@@ -1,0 +1,86 @@
+[
+  {
+    "file": "oquvai-real-1",
+    "source": "video 1.mp4 (izohsiz; matn videoning o'zidan yozilgan)",
+    "kind": "long",
+    "title": "Havo shari bilan so'z o'yini (ingliz tili)",
+    "description": "Ingliz tili darsida havo shari bilan o'yin: o'quvchilar sharni yerga tushirmay urib turadi va har urishda bittadan inglizcha so'z aytadi (ranglar, hayvonlar, fe'llar, sonlar).\n\n📌 Metodik izoh\n🔹 Turi: Energayzer (harakatli so'z o'yini)\n🎯 Maqsad: Lug'atni takrorlash, diqqatni jamlash, sinfni jonlantirish\n👥 Kimlar uchun: Ingliz tili o'qituvchilari\n⏱ Qachon: Dars o'rtasida yoki lug'atni takrorlashda",
+    "subject": "Ingliz tili",
+    "category": "Energayzerlar",
+    "grade": "O'rta sinflar",
+    "tags": ["energayzer", "oyin", "ingliz_tili", "lugat"],
+    "duration_sec": 53
+  },
+  {
+    "file": "oquvai-real-2",
+    "source": "video 2.mp4 = A",
+    "kind": "short",
+    "title": "Harflardan javob tuzish o'yini",
+    "description": "Bu ham juda qiziqarli o'yin ekan.\n\n❕ Bog'cha bolalari uchun ham, katta yoshli o'quvchilar uchun ham foydalansa bo'ladi.\n❕ O'quvchilar 3 guruhga bo'linadi. Ularga savol yozilgan biletni berasiz.\n❕ Savolning javobi bir yoki 2-3 ta so'zdan iborat bo'lishi kerak.\n❕ O'quvchilar javobni aniqlab, harflar orqali to'g'ri javobni yozishlari kerak bo'ladi.\n❕ Shartni birinchi va to'g'ri bajargan jamoa g'olib bo'ladi.\n\n⚡️ Matematikada qo'llash:\n🔹 Misol/masala/tenglama yozilgan biletlar kichik guruhlarga tarqatiladi.\n🔹 Harflar o'rniga raqamlar yozilgan bo'ladi.\n🔹 O'quvchilar o'zlariga tegishli raqamlarni olib, to'g'ri javobni hosil qilishlari kerak.\n\n📌 Metodik izoh\n🔹 Turi: Guruhda o'yin-metod (harflar/raqamlar bilan javob tuzish)\n🎯 Maqsad: Javobni harflar yoki raqamlardan to'g'ri tuzish, jamoada ishlash\n👥 Kimlar uchun: Maktabgacha ta'lim, boshlang'ich va yuqori sinf o'qituvchilari; matematika fani\n⏱ Qachon: Mustahkamlash bosqichida",
+    "subject": "Barcha fanlar",
+    "category": "O'yin-metodlar",
+    "grade": "Maktabgacha – yuqori sinflar",
+    "tags": ["oyin", "guruhda_ishlash", "matematika", "maktabgacha"],
+    "duration_sec": 57
+  },
+  {
+    "file": "oquvai-real-3",
+    "source": "video 3.mp4 = B",
+    "kind": "short",
+    "title": "Sinf soati uchun anketa metodi",
+    "description": "Sinf soatlarida qo'llash uchun metodika.\n\nVideoda: o'quvchilar kichik anketalarni to'ldirib qutiga soladi, sinf esa anketa kimniki ekanini topadi.\n\n📌 Metodik izoh\n🔹 Turi: Sinf soati uchun metodika\n🎯 Maqsad: Sinf soatlarida qo'llash uchun metod sifatida taqdim etilgan\n👥 Kimlar uchun: Sinf rahbarlari\n⏱ Qachon: Sinf soati",
+    "subject": "Sinf rahbarligi",
+    "category": "Sinf soati",
+    "grade": "Sinf rahbarlari",
+    "tags": ["sinf_soati", "sinf_rahbari", "anketa"],
+    "duration_sec": 35
+  },
+  {
+    "file": "oquvai-real-4",
+    "source": "video 4.mp4 = C",
+    "kind": "long",
+    "title": "«Yarimta so'z» metodi",
+    "description": "«Yarimta so'z» deb nomlangan yangi metodning darsda qo'llanilishi.\n\nVideoda: so'zlar (USTOZ, KITOB, VATAN, MEHNAT, MAKTAB…) yozilgan qog'oz bo'laklari stolda, o'quvchilar guruhda ularni birlashtirib to'liq so'zni tuzadi.\n\n📌 Metodik izoh\n🔹 Turi: Interfaol metod («Yarimta so'z»)\n🎯 Maqsad: Darsda qo'llash uchun yangi metod sifatida taqdim etilgan\n👥 Kimlar uchun: Barcha fan o'qituvchilari",
+    "subject": "Barcha fanlar",
+    "category": "Interfaol metodlar",
+    "grade": "Barcha sinflar",
+    "tags": ["interfaol_metod", "yarimta_soz", "guruhda_ishlash"],
+    "duration_sec": 35
+  },
+  {
+    "file": "oquvai-real-5",
+    "source": "video 5.MP4 = D",
+    "kind": "short",
+    "title": "Sakrab sanash: matematik energayzer",
+    "description": "Energayzer.\n\nHisoblashni o'rganishga yordam beradi. Raqamlarni varaqlarga yozing va bolaga qog'ozga yozilgan sonini sakrab o'tkazing.\n\n📌 Metodik izoh\n🔹 Turi: Energayzer (matematik harakatli o'yin)\n🎯 Maqsad: Hisoblashni o'rganish va sanash ko'nikmasini mustahkamlash\n👥 Kimlar uchun: Boshlang'ich sinf va maktabgacha ta'lim o'qituvchilari, matematika o'qituvchilari\n⏱ Qachon: Dars o'rtasida, sanash mavzusida",
+    "subject": "Matematika",
+    "category": "Energayzerlar",
+    "grade": "Maktabgacha, 1–4-sinf",
+    "tags": ["energayzer", "matematika", "sanash", "maktabgacha"],
+    "duration_sec": 58
+  },
+  {
+    "file": "oquvai-real-6",
+    "source": "video 6.mp4 = E",
+    "kind": "short",
+    "title": "Qog'oz doira va kvadrat: matematik qo'llanma",
+    "description": "Matematika ustozlarga yaxshi qo'llanma ekan.\n\nVideoda: qog'oz doira kvadratdagi kesik orqali aylantirilib, doiraning qismlari ko'rsatiladi.\n\n📌 Metodik izoh\n🔹 Turi: Metodik qo'llanma (matematika, video)\n🎯 Maqsad: Matematika darslari uchun foydali manba\n👥 Kimlar uchun: Matematika o'qituvchilari",
+    "subject": "Matematika",
+    "category": "Metodik qo'llanmalar",
+    "grade": "Matematika o'qituvchilari",
+    "tags": ["matematika", "korgazmali_qurol", "metodik_qollanma"],
+    "duration_sec": 29
+  },
+  {
+    "file": "oquvai-real-7",
+    "source": "vidfeo 7.mp4 (izohsiz; F — Kahoot — bu videoga mos emas)",
+    "kind": "short",
+    "title": "Ko'paytirish jadvali charxpalagi",
+    "description": "Qog'ozdan yasalgan aylanuvchi ko'paytirish jadvali (1 dan 10 gacha): disk burilganda tanlangan sonning ko'paytmalari ko'rinadi.\n\n📌 Metodik izoh\n🔹 Turi: Ko'rgazmali qo'llanma (qo'lda yasalgan)\n🎯 Maqsad: Ko'paytirish jadvalini ko'rgazmali takrorlash\n👥 Kimlar uchun: Boshlang'ich sinf va matematika o'qituvchilari\n⏱ Qachon: Ko'paytirish jadvalini o'rganish va takrorlashda",
+    "subject": "Matematika",
+    "category": "Metodik qo'llanmalar",
+    "grade": "Boshlang'ich sinflar",
+    "tags": ["matematika", "kopaytirish_jadvali", "korgazmali_qurol"],
+    "duration_sec": 21
+  }
+]

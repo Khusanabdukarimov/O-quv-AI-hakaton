@@ -1,87 +1,99 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import type { Post, User, Video } from '../types'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import type { Post, User, Video, VideoKind } from '../types'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useToast } from '../toast'
-import { errMsg, fmtCount, SUBJECTS } from '../utils'
+import { errMsg, fmtCount } from '../utils'
 import { Avatar } from '../components/Avatar'
 import { Empty } from '../components/Empty'
 import { IconComment, IconPin, IconVideo } from '../components/Icons'
 import { PostCard } from '../components/PostCard'
 import { Poster } from '../components/Poster'
+import { ProfileEditor } from '../components/ProfileEditor'
+import { UploadSheet } from '../components/UploadSheet'
 import { Segmented } from '../components/Segmented'
 import { VideoCard } from '../components/VideoCard'
 import { FeedSkeleton } from './Feed'
+import { MessageButton } from '../chat/ui'
 
 type Tab = 'posts' | 'shorts' | 'videos'
 const TABS = [['posts', 'Fikrlar'], ['shorts', 'Shorts'], ['videos', 'Videolar']] as const
 
-function EditForm({ u, onDone }: { u: User; onDone: (u?: User) => void }) {
-  const toast = useToast()
-  const [f, setF] = useState({ full_name: u.full_name, subject: u.subject, grades: u.grades, region: u.region, bio: u.bio })
-  const [busy, setBusy] = useState(false)
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value })
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setBusy(true)
-    try { onDone(await api.updateMe(f)); toast('Profil saqlandi') } catch (err) { toast(errMsg(err)) } finally { setBusy(false) }
-  }
-  return (
-    <form className="card form edit-form" onSubmit={submit}>
-      <label className="field">To'liq ism<input value={f.full_name} onChange={set('full_name')} required /></label>
-      <div className="row2">
-        <label className="field">Fan<select value={f.subject} onChange={set('subject')}><option value="">—</option>{[...new Set([...SUBJECTS, f.subject].filter(Boolean))].map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label className="field">Sinflar<input value={f.grades} onChange={set('grades')} /></label>
-      </div>
-      <label className="field">Hudud<input value={f.region} onChange={set('region')} /></label>
-      <label className="field">O'zim haqimda<textarea value={f.bio} onChange={set('bio')} rows={3} maxLength={500} /></label>
-      <div className="row-end"><button type="button" className="btn btn-ghost" onClick={() => onDone()}>Bekor qilish</button><button className="btn" disabled={busy}>Saqlash</button></div>
-    </form>
-  )
-}
-
+/** /profil -> my own profile (the menu's links /profil?tahrir=1 and /profil?parol=1 keep their query on the way) */
 export function Profile() {
   const { username } = useParams()
+  const { user: me, ready } = useAuth()
+  const { search } = useLocation()
+  if (!username) {
+    if (!ready) return null
+    return me ? <Navigate to={`/profil/${me.username}${search}`} replace /> : <Navigate to="/kirish" replace />
+  }
+  // a new person is a new page: nothing of the last one is kept
+  return <ProfileView key={username} username={username} />
+}
+
+function ProfileView({ username }: { username: string }) {
   const { user: me, ready, logout, setUser } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [u, setU] = useState<User | null>(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<Tab>('posts')
   const [posts, setPosts] = useState<Post[] | null>(null)
-  const [vids, setVids] = useState<Video[] | null>(null)
+  const [vids, setVids] = useState<{ kind: VideoKind; items: Video[] } | null>(null)
   const [editing, setEditing] = useState(false)
+  const [pwAsk, setPwAsk] = useState(0)
+  const [upl, setUpl] = useState(false)
+  const [rev, setRev] = useState(0)
+  const isMe = me?.username === username
+
+  // the menu's links: ?tahrir=1 opens the edit page, ?parol=1 opens it at the Parol block; the query is cleared once it was read
+  const link = params.has('tahrir') ? 'tahrir' : params.has('parol') ? 'parol' : ''
+  const [seenLink, setSeenLink] = useState('')
+  if (ready && link !== seenLink) {
+    setSeenLink(link)
+    if (link && isMe) { setEditing(true); setPwAsk(link === 'parol' ? (n) => n + 1 : 0) }
+  }
+  useEffect(() => { if (link && ready) setParams({}, { replace: true }) }, [link, ready, setParams])
+
+  const openEdit = (pw: boolean) => { setEditing(true); setPwAsk(pw ? (n) => n + 1 : 0) }
 
   useEffect(() => {
-    if (!username) return
     let live = true
-    setU(null); setError(''); setEditing(false)
     api.user(username).then((x) => live && setU(x)).catch((e) => live && setError(errMsg(e)))
     return () => { live = false }
   }, [username, me?.username])
 
   useEffect(() => {
-    if (!username) return
+    if (tab !== 'posts') return
     let live = true
-    if (tab === 'posts') { setPosts(null); api.userPosts(username).then((p) => live && setPosts(p.items)).catch(() => live && setPosts([])) }
-    else { setVids(null); api.userVideos(username, tab === 'shorts' ? 'short' : 'long').then((p) => live && setVids(p.items)).catch(() => live && setVids([])) }
+    api.userPosts(username).then((p) => live && setPosts(p.items)).catch(() => live && setPosts([]))
     return () => { live = false }
   }, [username, tab])
 
-  if (!username) {
-    if (!ready) return null
-    return me ? <Navigate to={`/profil/${me.username}`} replace /> : <Navigate to="/kirish" replace />
-  }
+  const kind: VideoKind = tab === 'shorts' ? 'short' : 'long'
+  useEffect(() => {
+    if (tab === 'posts') return
+    let live = true
+    api.userVideos(username, kind).then((p) => live && setVids({ kind, items: p.items })).catch(() => live && setVids({ kind, items: [] }))
+    return () => { live = false }
+  }, [username, tab, kind, rev])
+
   if (error) return <div className="page narrow"><Empty title="Profil topilmadi">{error}</Empty></div>
   if (!u) return <div className="page narrow"><div className="skeleton profile-skel" /></div>
 
-  const isMe = me?.username === u.username
+  if (editing && isMe) {
+    return <ProfileEditor u={u} pwAsk={pwAsk} onClose={() => setEditing(false)} onSaved={(x) => { setU(x); setUser(x); setEditing(false) }} />
+  }
+
   const follow = async () => {
     if (!me) { nav('/kirish'); return }
     try { const r = await api.follow(u.username, !u.is_following); setU({ ...u, is_following: r.following, followers_count: r.followers_count }) } catch (e) { toast(errMsg(e)) }
   }
   const color = u.avatar_color || '#3e63dd'
+  const shownVids = vids && vids.kind === kind ? vids.items : null
 
   return (
     <div className="page narrow">
@@ -93,14 +105,16 @@ export function Profile() {
             <div className="profile-buttons">
               {isMe ? (
                 <>
-                  <button className="btn btn-secondary btn-sm" onClick={() => setEditing(!editing)}>{editing ? 'Yopish' : 'Tahrirlash'}</button>
+                  <button className="btn btn-sm" onClick={() => setUpl(true)}>Video yuklash</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => openEdit(false)}>Tahrirlash</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => openEdit(true)}>Parol</button>
                   <button className="btn btn-ghost btn-sm" onClick={() => { logout(); nav('/') }}>Chiqish</button>
                 </>
-              ) : <button className={'btn btn-sm' + (u.is_following ? ' btn-secondary' : '')} onClick={follow}>{u.is_following ? 'Obunadasiz' : "Obuna bo'lish"}</button>}
+              ) : <><button className={'btn btn-sm' + (u.is_following ? ' btn-secondary' : '')} onClick={follow}>{u.is_following ? 'Obunadasiz' : "Obuna bo'lish"}</button><MessageButton username={u.username} /></>}
             </div>
           </div>
           <h1 className="profile-name">{u.full_name}</h1>
-          <div className="profile-handle">@{u.username} · {u.role === 'teacher' ? "O'qituvchi" : "O'quvchi"}</div>
+          <div className="profile-handle">@{u.username} · {u.role === 'teacher' ? "O'qituvchi" : u.role === 'admin' ? 'Admin' : "O'quvchi"}</div>
           {u.bio && <p className="profile-bio">{u.bio}</p>}
           <div className="profile-facts">
             {u.subject && <span className="chip tag-pill">{u.subject}</span>}
@@ -116,18 +130,21 @@ export function Profile() {
         </div>
       </div>
 
-      {editing && <EditForm u={u} onDone={(x) => { setEditing(false); if (x) { setU(x); setUser(x) } }} />}
+      {isMe && me?.has_password === false && (
+        <div className="card pw-reminder" role="status"><b>Parol o'rnatilmagan</b><button className="btn btn-sm" onClick={() => openEdit(true)}>Parol o'rnatish</button></div>
+      )}
 
-      <div className="profile-tabs"><Segmented items={TABS} value={tab} onChange={setTab} label="Profil bo'limlari" className="grow" /></div>
+      <div className="profile-tabs"><Segmented items={TABS} value={tab} onPick={setTab} label="Profil bo'limlari" className="grow" /></div>
 
       {tab === 'posts' ? (
         posts === null ? <FeedSkeleton /> : posts.length === 0 ? <Empty icon={<IconComment />} title="Hali fikr yo'q">{isMe && <Link to="/" className="text-link">Birinchi fikringizni ulashing</Link>}</Empty>
           : <div className="list feed-list">{posts.map((p) => <PostCard key={p.id} post={p} onDelete={(id) => setPosts((l) => l?.filter((x) => x.id !== id) ?? null)} />)}</div>
-      ) : vids === null ? <div className="shorts-grid">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ aspectRatio: tab === 'shorts' ? '9/16' : '16/9' }} />)}</div>
-        : vids.length === 0 ? <Empty icon={<IconVideo />} title="Hali video yo'q" />
+      ) : shownVids === null ? <div className="shorts-grid">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ aspectRatio: tab === 'shorts' ? '9/16' : '16/9' }} />)}</div>
+        : shownVids.length === 0 ? <Empty icon={<IconVideo />} title="Hali video yo'q">{isMe && <button className="btn btn-sm" onClick={() => setUpl(true)}>Birinchi videongizni yuklang</button>}</Empty>
         : tab === 'shorts'
-          ? <div className="shorts-grid">{vids.map((v) => <Link key={v.id} to={`/shorts#${v.id}`} className="short-thumb"><Poster v={v} showDuration={false} /><span className="short-thumb-cap">{v.title}</span><span className="short-thumb-views">▶ {fmtCount(v.views)}</span></Link>)}</div>
-          : <div className="vgrid two">{vids.map((v) => <VideoCard key={v.id} v={v} />)}</div>}
+          ? <div className="shorts-grid">{shownVids.map((v) => <Link key={v.id} to={`/shorts#${v.id}`} className="short-thumb"><Poster v={v} showDuration={false} /><span className="short-thumb-cap">{v.title}</span><span className="short-thumb-views">▶ {fmtCount(v.views)}</span></Link>)}</div>
+          : <div className="vgrid two">{shownVids.map((v) => <VideoCard key={v.id} v={v} />)}</div>}
+      {isMe && <UploadSheet open={upl} onClose={() => setUpl(false)} onDone={(k) => { setUpl(false); setTab(k === 'short' ? 'shorts' : 'videos'); setVids(null); setRev((n) => n + 1) }} />}
     </div>
   )
 }

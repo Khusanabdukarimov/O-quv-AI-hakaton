@@ -1,0 +1,4 @@
+.g-btn { gap: 10px; font-weight: 600; }
+.gsi-slot { min-height: 44px; display: flex; justify-content: center; }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--hair-2); }

@@ -171,7 +171,7 @@ func (s *Server) deleteOwned(w http.ResponseWriter, r *http.Request, table, targ
 		internalErr(w, err)
 		return
 	}
-	if author != viewerID(r) {
+	if author != viewerID(r) && !s.isAdmin(viewerID(r)) {
 		writeErr(w, 403, "forbidden", "Faqat muallif o'chira oladi")
 		return
 	}
@@ -351,7 +351,7 @@ func (s *Server) deleteComment(w http.ResponseWriter, r *http.Request) {
 		internalErr(w, err)
 		return
 	}
-	if author != viewerID(r) {
+	if author != viewerID(r) && !s.isAdmin(viewerID(r)) {
 		writeErr(w, 403, "forbidden", "Faqat muallif o'chira oladi")
 		return
 	}

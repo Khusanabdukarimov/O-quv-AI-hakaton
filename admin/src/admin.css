@@ -1,0 +1,31 @@
+/* OquvAI admin: the few pieces the starter does not have. Tokens only from index.css. */
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-in { animation: drawer-in 340ms cubic-bezier(.32,.72,0,1) both; }
+@media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }
+
+/* segmented row carrying the liquid pill */
+.seg { position: relative; isolation: isolate; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill); }
+.seg-item { position: relative; min-height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text2); white-space: nowrap; cursor: pointer; transition: color 160ms; }
+.seg-item[aria-checked='true'] { color: var(--text); font-weight: 600; }
+.menu .pill-item { position: relative; }
+
+/* a number that opens its list */
+.opens-btn { cursor: pointer; border-radius: 8px; text-align: inherit; font: inherit; color: inherit; transition: background-color 120ms; margin: -2px -6px; padding: 2px 6px; }
+.opens-btn:hover { background: color-mix(in srgb, var(--accent-fill) 9%, transparent); }
+.opens-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.kpi-delta { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi-big { font-size: clamp(20px, 2.1vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tbl th { position: sticky; top: 0; z-index: 2; background: var(--bg2); text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text3); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom-color: transparent; }
+.tbl .r { text-align: right; white-space: nowrap; }
+.tbl tbody tr { transition: background-color 120ms; }
+.tbl tbody tr:hover td { background: color-mix(in srgb, var(--accent-fill) 4%, transparent); }
+.fbar { height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.fbar > span { display: block; height: 100%; border-radius: inherit; transition: width 600ms cubic-bezier(.32,.72,0,1); }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #34ba5e; margin-right: 6px; animation: live 1.6s ease-in-out infinite; }
+@keyframes live { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.kpi-fit { font-size: clamp(17px, calc(100cqi / (var(--len, 4) * 0.6)), 28px); }

@@ -149,7 +149,11 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
   return <View style={[s.card, style]}>{children}</View>;
 }
 
+/** Logo endi A ning Wordmark'i (B'dagi nom saqlangan). */
 export function Logo() {
+  return <Wordmark size={18} />;
+}
+export function LogoB() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <LinearGradient colors={['#4D6FE8', '#2F4FC7']} style={s.logoMark}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>O</Text></LinearGradient>
@@ -199,3 +203,20 @@ const s = StyleSheet.create({
   card: { backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.hairlineStrong, borderRadius: 16 },
   logoMark: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** A ning logotipi: "Oquv" + kichik gradient "AI" pill (egasi tanlagan). */
+export function Wordmark({ size = 22 }: { size?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }} accessibilityRole="header" accessibilityLabel="OquvAI">
+      <Text style={{ fontSize: size, fontWeight: '700', color: C.text, letterSpacing: -0.5 }}>Oquv</Text>
+      <LinearGradient colors={['#5b7ff0', '#7a5cf0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 999, paddingHorizontal: size * 0.3, paddingVertical: size * 0.06 }}>
+        <Text style={{ fontSize: size * 0.68, fontWeight: '700', color: '#fff', letterSpacing: 0.2 }}>AI</Text>
+      </LinearGradient>
+    </View>
+  );
+}
+
+/** Sokin fon (B): iliq oq, orblarsiz. A ekranlari uchun nom saqlangan. */
+export function Backdrop() {
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]} />;
+}

@@ -48,8 +48,22 @@ func main() {
 	} else if seeded {
 		log.Println("namunaviy ma'lumotlar qo'shildi (parol: parol123)")
 	}
+	if n, err := db.CopySeedMedia(env("SEED_MEDIA_DIR", "seed-media"), uploadDir); err != nil {
+		log.Printf("seed media ko'chirilmadi: %v", err)
+	} else if n > 0 {
+		log.Printf("seed media: %d ta fayl %s/seed ga ko'chirildi", n, uploadDir)
+	}
+	if err := db.EnsureAdmin(d, os.Getenv("ADMIN_PASSWORD")); err != nil {
+		log.Fatalf("admin: %v", err)
+	}
 
 	srv := api.New(d, auth.NewSigner(secret, 30*24*time.Hour), api.Config{UploadDir: uploadDir, CORSOrigins: origins})
+	if n, err := srv.LoadKnowledge(api.KnowledgeDir()); err != nil {
+		log.Printf("bilim bazasi o'qilmadi: %v", err)
+	} else {
+		log.Printf("bilim bazasi: %d ta bo'lak (%s)", n, api.KnowledgeDir())
+	}
+
 	hs := &http.Server{Addr: addr, Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 
 	go func() {

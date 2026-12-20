@@ -125,6 +125,12 @@ func SeedIfEmpty(d *sql.DB, tagsOf func(string) []string) (bool, error) {
 			}
 		}
 	}
+	if err := seedRealVideos(tx, ts); err != nil { // seed_real.go: haqiqiy metod videolari
+		return false, err
+	}
+	if err := seedExtras(tx, hash, ts()); err != nil {
+		return false, err
+	}
 	for _, p := range seedPosts {
 		id := NewID("p")
 		tags, _ := json.Marshal(tagsOf(p.text))
@@ -144,5 +150,8 @@ func SeedIfEmpty(d *sql.DB, tagsOf func(string) []string) (bool, error) {
 			}
 		}
 	}
-	return true, tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, SeedDemoActivity(d) // events.go: is_demo=1 sintetik faollik
 }

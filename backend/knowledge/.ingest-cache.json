@@ -1,0 +1,34 @@
+{
+ "version": 2,
+ "ocr_langs": [],
+ "files": {
+  "namuna-formativ-baholash.md": {
+   "sha256": "e1244afaccef8da6f90d4e60b5043f91a52b033a2be255cf63f260a319ceaa4e",
+   "info": {
+    "warnings": [],
+    "ocr_pages": [],
+    "scan_pages": [],
+    "empty_pages": [],
+    "book": "Namuna manba: Formativ baholash asoslari",
+    "pages": 0,
+    "chunks": 5,
+    "lang": "uz-latn",
+    "sections": 5
+   }
+  },
+  "namuna-sinfni-boshqarish.md": {
+   "sha256": "400fc56ab548e4ea2eca95beb280939796323553d2e3e9b4c8a30fa79cc134d3",
+   "info": {
+    "warnings": [],
+    "ocr_pages": [],
+    "scan_pages": [],
+    "empty_pages": [],
+    "book": "Namuna manba: Sinfni boshqarish asoslari",
+    "pages": 0,
+    "chunks": 5,
+    "lang": "uz-latn",
+    "sections": 5
+   }
+  }
+ }
+}

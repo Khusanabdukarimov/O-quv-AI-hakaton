@@ -1,11 +1,12 @@
 // Backend ishlamaganda brauzer ichida ishlaydigan soxta API (localStorage'da saqlanadi).
 import type { Comment, Post, User, UserBrief, Video } from '../types'
-import type { Api } from './types'
+import type { AdminUser, Api } from './types'
 import { ApiError } from './types'
+import { sampleAnswer, sampleChat } from './aiSamples'
 import { getToken } from './token'
 import * as seed from '../data/mock'
 
-interface MockUser extends User { password: string }
+interface MockUser extends User { password: string; blocked?: boolean }
 interface MockComment { id: string; target: string; authorId: string; text: string; created_at: string }
 interface Db {
   users: MockUser[]
@@ -58,18 +59,24 @@ function buildSeed(): Db {
   return db
 }
 
-let db: Db = (() => {
+let db: Db = ensureExtras((() => {
   try {
     const s = localStorage.getItem(KEY)
     if (s) return JSON.parse(s) as Db
   } catch { /* yangi baza */ }
   return buildSeed()
-})()
+})())
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)) } catch { /* joy yo'q */ } }
 
 const delay = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120))
 const meName = () => { const t = getToken(); return t?.startsWith('mock:') ? t.slice(5) : null }
-const requireMe = () => { const m = meName(); if (!m || !db.users.find((x) => x.username === m)) throw new ApiError(401, 'unauthorized', 'Avval tizimga kiring'); return m }
+const requireMe = () => {
+  const m = meName(); const x = m ? db.users.find((u) => u.username === m) : undefined
+  if (!m || !x) throw new ApiError(401, 'unauthorized', 'Avval tizimga kiring')
+  if (x.blocked) throw new ApiError(403, 'blocked', 'Hisobingiz bloklangan')
+  return m
+}
+const isAdmin = (m: string) => db.users.find((u) => u.username === m)?.role === 'admin'
 const findUser = (username: string) => { const x = db.users.find((u) => u.username === username.toLowerCase()); if (!x) throw new ApiError(404, 'not_found', 'Foydalanuvchi topilmadi'); return x }
 const userById = (id: string) => db.users.find((u) => u.username === id)!
 
@@ -79,11 +86,12 @@ const liked = (id: string) => { const m = meName(); return !!m && !!db.likes[id]
 const followers = (username: string) => Object.values(db.follows).filter((l) => l.includes(username)).length
 
 function fullUser(u: MockUser): User {
-  const { password: _pw, ...rest } = u
-  void _pw
+  const { password: _pw, blocked: _bl, email, ...rest } = u
+  void _bl
   const m = meName()
   return {
     ...rest,
+    ...(m === u.username ? { email: email ?? '', has_password: !!_pw } : {}),
     followers_count: (db.baseFollowers[u.username] ?? 0) + followers(u.username),
     following_count: u.following_count + (db.follows[u.username]?.length ?? 0),
     posts_count: db.posts.filter((p) => p.authorId === u.username).length,
@@ -118,8 +126,11 @@ function addComment(target: string, text: string) {
 
 export const mockApi: Api = {
   async login(username, password) {
-    const x = db.users.find((u) => u.username === username.trim().toLowerCase())
+    const l = username.trim().toLowerCase()
+    const x = db.users.find((u) => (l.includes('@') ? u.email === l : u.username === l))
+    if (x && !x.password) throw new ApiError(401, 'google_only', "Bu hisob Google orqali ochilgan. Google bilan kiring — keyin parol o'rnatishingiz mumkin.")
     if (!x || x.password !== password) throw new ApiError(401, 'unauthorized', "Login yoki parol noto'g'ri")
+    if (x.blocked) throw new ApiError(403, 'blocked', 'Hisobingiz bloklangan')
     return delay({ token: 'mock:' + x.username, user: fullUser(x) })
   },
   async register(input) {
@@ -127,11 +138,13 @@ export const mockApi: Api = {
     if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new ApiError(422, 'validation', 'Username: 3–30 belgi, faqat a-z, 0-9 va _')
     if (input.password.length < 6) throw new ApiError(422, 'validation', "Parol kamida 6 belgi bo'lsin")
     if (db.users.some((u) => u.username === username)) throw new ApiError(409, 'conflict', 'Bu username band')
+    const email = input.email?.trim().toLowerCase() || undefined
+    if (email && db.users.some((u) => u.email === email)) throw new ApiError(409, 'conflict', 'Bu email band')
     const colors = ['#6366F1', '#0EA5E9', '#F97316', '#14B8A6', '#A855F7']
     const x: MockUser = {
       id: 'u_' + username, username, full_name: input.full_name.trim() || username, role: input.role ?? 'teacher', subject: input.subject ?? '',
       grades: input.grades ?? '', region: input.region ?? '', bio: '', avatar_color: colors[db.users.length % colors.length], avatar_url: '',
-      followers_count: 0, following_count: 0, posts_count: 0, videos_count: 0, is_following: false, created_at: now(), password: input.password,
+      followers_count: 0, following_count: 0, posts_count: 0, videos_count: 0, is_following: false, created_at: now(), password: input.password, email,
     }
     db.users.push(x)
     save()
@@ -183,7 +196,7 @@ export const mockApi: Api = {
     const m = requireMe()
     const p = posts().find((x) => x.id === id)
     if (!p) throw new ApiError(404, 'not_found', 'Post topilmadi')
-    if (p.authorId !== m) throw new ApiError(403, 'forbidden', "Faqat o'z postingizni o'chira olasiz")
+    if (p.authorId !== m && !isAdmin(m)) throw new ApiError(403, 'forbidden', "Faqat o'z postingizni o'chira olasiz")
     db.posts = db.posts.filter((x) => x.id !== id)
     save()
     return delay(undefined)
@@ -195,9 +208,15 @@ export const mockApi: Api = {
   async videos(q = {}) {
     let list = db.videos.filter((v) => !q.kind || v.kind === q.kind)
     if (q.subject) list = list.filter((v) => v.subject === q.subject || v.tags.includes(q.subject!))
+    if (q.category) list = list.filter((v) => v.category === q.category)
     if (q.q) { const s = q.q.toLowerCase(); list = list.filter((v) => v.title.toLowerCase().includes(s) || v.description.toLowerCase().includes(s)) }
     if (q.feed === 'following') { const m = requireMe(); const f = db.follows[m] ?? []; list = list.filter((v) => f.includes(v.authorId)) }
     return page([...list].sort(byNew).map(toVideo))
+  },
+  async videoCategories() {
+    const n: Record<string, number> = {}
+    for (const v of db.videos) if (v.category) n[v.category] = (n[v.category] ?? 0) + 1
+    return delay({ items: Object.entries(n).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count) })
   },
   async video(id) {
     const v = db.videos.find((x) => x.id === id)
@@ -213,11 +232,135 @@ export const mockApi: Api = {
     const m = requireMe()
     const c = db.comments.find((x) => x.id === id)
     if (!c) throw new ApiError(404, 'not_found', 'Izoh topilmadi')
-    if (c.authorId !== m) throw new ApiError(403, 'forbidden', "Faqat o'z izohingizni o'chira olasiz")
+    if (c.authorId !== m && !isAdmin(m)) throw new ApiError(403, 'forbidden', "Faqat o'z izohingizni o'chira olasiz")
     db.comments = db.comments.filter((x) => x.id !== id)
     save()
     return delay(undefined)
   },
+  async assist(input) {
+    requireMe()
+    if (!input.topic.trim()) throw new ApiError(422, 'validation', "Mavzu bo'sh bo'lmasin")
+    return new Promise((r) => setTimeout(() => r(sampleAnswer(input)), 900))
+  },
+  ...mockAccounts(),
+  async chat(messages) {
+    requireMe()
+    return new Promise((r) => setTimeout(() => r(sampleChat(messages)), 900))
+  },
 }
 
-export const resetMockDb = () => { db = buildSeed(); save() }
+export const resetMockDb = () => { db = ensureExtras(buildSeed()); save() }
+
+// ---- Hisoblar va admin paneli (demo) ----
+
+/** Demo admin va pullik videolar: eski localStorage bazasiga ham qo'shiladi. */
+function ensureExtras(d: Db): Db {
+  if (!d.users.some((u) => u.username === 'admin')) {
+    d.users.push({
+      id: 'u_admin', username: 'admin', full_name: 'Platforma admini', role: 'admin', subject: '', grades: '', region: 'Toshkent',
+      bio: 'OquvAI platformasi administratori.', avatar_color: '#1d1d1f', avatar_url: '', followers_count: 0, following_count: 0,
+      posts_count: 0, videos_count: 0, is_following: false, created_at: new Date(Date.now() - 120 * 864e5).toISOString(), password: 'parol123', email: 'admin@oquvai.uz',
+    })
+  }
+  const prices = [25000, 45000, 30000]
+  let i = 0
+  for (const v of d.videos) if (v.price_uzs === undefined) v.price_uzs = v.kind === 'long' ? prices[i++] ?? 0 : 0
+  return d
+}
+
+const genPassword = (n: number) => {
+  const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const r = new Uint32Array(n); crypto.getRandomValues(r)
+  return [...r].map((x) => abc[x % abc.length]).join('')
+}
+const requireAdmin = () => { const m = requireMe(); if (!isAdmin(m)) throw new ApiError(403, 'forbidden', 'Faqat admin uchun'); return m }
+const toAdminUser = (u: MockUser): AdminUser => ({
+  ...brief(u), email: u.email ?? '', blocked: !!u.blocked, has_password: !!u.password,
+  posts_count: db.posts.filter((p) => p.authorId === u.username).length, videos_count: db.videos.filter((v) => v.authorId === u.username).length, created_at: u.created_at,
+})
+const findById = (id: string) => { const x = db.users.find((u) => u.id === id); if (!x) throw new ApiError(404, 'not_found', 'Foydalanuvchi topilmadi'); return x }
+const uniqueUsername = (base: string) => {
+  const map: Record<string, string> = { "o'": 'o', "g'": 'g', 'ʻ': '', '’': '', "'": '' }
+  let n = base.toLowerCase().replace(/o'|g'|ʻ|’|'/g, (m) => map[m] ?? '').replace(/[\s.-]+/g, '_').replace(/[^a-z0-9_]/g, '').replace(/^_+|_+$/g, '').slice(0, 24)
+  while (n.length < 3) n += 'x'
+  let c = n, k = 2
+  while (db.users.some((u) => u.username === c)) c = n + k++
+  return c
+}
+
+function mockAccounts(): Pick<Api, 'googleLogin' | 'changePassword' | 'adminStats' | 'adminUsers' | 'adminPatchUser' | 'adminCreateUser' | 'adminResetPassword' | 'adminVideos' | 'adminPatchVideo' | 'adminDeleteVideo'> {
+  return {
+    async googleLogin() { throw new ApiError(503, 'google_off', 'Google kirish hali sozlanmagan') },
+    async changePassword(oldPassword, newPassword) {
+      const x = findUser(requireMe())
+      if (newPassword.length < 6) throw new ApiError(422, 'validation', "Parol kamida 6 belgi bo'lsin")
+      if (x.password && x.password !== oldPassword) throw new ApiError(422, 'wrong_password', "Joriy parol noto'g'ri")
+      x.password = newPassword; save()
+      return delay(fullUser(x))
+    },
+    async adminStats() {
+      requireAdmin()
+      const role = (r: string) => db.users.filter((u) => u.role === r).length
+      return delay({ users: db.users.length, teachers: role('teacher'), students: role('student'), admins: role('admin'), blocked: db.users.filter((u) => u.blocked).length,
+        posts: db.posts.length, videos: db.videos.length, paid_videos: db.videos.filter((v) => (v.price_uzs ?? 0) > 0).length })
+    },
+    async adminUsers(q) {
+      requireAdmin()
+      const s = (q ?? '').trim().toLowerCase()
+      return page(db.users.filter((u) => !s || u.full_name.toLowerCase().includes(s) || u.username.includes(s) || (u.email ?? '').includes(s)).sort(byNew).map(toAdminUser))
+    },
+    async adminPatchUser(id, patch) {
+      const m = requireAdmin()
+      const x = findById(id)
+      if (x.username === m && ((patch.role && patch.role !== 'admin') || patch.blocked)) throw new ApiError(422, 'self', "O'zingizni bloklay yoki adminlikdan chiqara olmaysiz")
+      if (patch.role) x.role = patch.role
+      if (patch.blocked !== undefined) x.blocked = patch.blocked
+      save()
+      return delay(toAdminUser(x))
+    },
+    async adminCreateUser(input) {
+      requireAdmin()
+      const full = input.full_name.trim()
+      if (!full) throw new ApiError(422, 'validation', "Ism bo'sh bo'lmasin")
+      const email = input.email?.trim().toLowerCase() || undefined
+      if (email && db.users.some((u) => u.email === email)) throw new ApiError(409, 'conflict', 'Bu email band')
+      const username = uniqueUsername(email ? email.split('@')[0] : full)
+      const password = genPassword(10)
+      const colors = ['#F59E0B', '#3B82F6', '#EC4899', '#10B981', '#8B5CF6', '#EF4444', '#06B6D4']
+      const x: MockUser = {
+        id: 'u_' + username, username, full_name: full, role: input.role, subject: input.subject ?? '', grades: '', region: '', bio: '',
+        avatar_color: colors[username.length % colors.length], avatar_url: '', followers_count: 0, following_count: 0, posts_count: 0, videos_count: 0,
+        is_following: false, created_at: now(), password, email,
+      }
+      db.users.push(x); save()
+      return delay({ user: toAdminUser(x), password })
+    },
+    async adminResetPassword(id) {
+      requireAdmin()
+      const x = findById(id)
+      x.password = genPassword(10); save()
+      return delay({ user: toAdminUser(x), password: x.password })
+    },
+    async adminVideos(q = {}) {
+      requireAdmin()
+      const s = (q.q ?? '').toLowerCase()
+      return page(db.videos.filter((v) => (!q.kind || v.kind === q.kind) && (!s || v.title.toLowerCase().includes(s) || userById(v.authorId).full_name.toLowerCase().includes(s))).sort(byNew).map(toVideo))
+    },
+    async adminPatchVideo(id, patch) {
+      requireAdmin()
+      const v = db.videos.find((x) => x.id === id)
+      if (!v) throw new ApiError(404, 'not_found', 'Video topilmadi')
+      if (!Number.isInteger(patch.price_uzs) || patch.price_uzs < 0 || patch.price_uzs > 1e8) throw new ApiError(422, 'validation', "Narx 0–100 000 000 so'm oralig'ida bo'lsin")
+      v.price_uzs = patch.price_uzs; save()
+      return delay(toVideo(v))
+    },
+    async adminDeleteVideo(id) {
+      requireAdmin()
+      if (!db.videos.some((x) => x.id === id)) throw new ApiError(404, 'not_found', 'Video topilmadi')
+      db.videos = db.videos.filter((x) => x.id !== id)
+      db.comments = db.comments.filter((c) => c.target !== id)
+      save()
+      return delay(undefined)
+    },
+  }
+}

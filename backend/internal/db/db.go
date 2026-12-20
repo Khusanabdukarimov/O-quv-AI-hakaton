@@ -102,6 +102,14 @@ func Open(path string) (*sql.DB, error) {
 		d.Close()
 		return nil, fmt.Errorf("sxema: %w", err)
 	}
+	if err := migrate(d); err != nil {
+		d.Close()
+		return nil, fmt.Errorf("migratsiya: %w", err)
+	}
+	if err := ensureAnalytics(d); err != nil { // events.go
+		d.Close()
+		return nil, fmt.Errorf("analitika: %w", err)
+	}
 	return d, nil
 }
 

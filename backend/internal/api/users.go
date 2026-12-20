@@ -29,6 +29,9 @@ type User struct {
 	VideosCount    int    `json:"videos_count"`
 	IsFollowing    bool   `json:"is_following"`
 	CreatedAt      string `json:"created_at"`
+	// faqat o'z profilida (/auth/me, login) va admin panelda
+	Email       string `json:"email,omitempty"`
+	HasPassword *bool  `json:"has_password,omitempty"`
 }
 
 type UserBrief struct {
@@ -120,8 +123,14 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		Subject  string `json:"subject"`
 		Grades   string `json:"grades"`
 		Region   string `json:"region"`
+		Email    string `json:"email"`
 	}
 	if !decode(w, r, &in) {
+		return
+	}
+	in.Email = strings.ToLower(strings.TrimSpace(in.Email))
+	if in.Email != "" && !emailRe.MatchString(in.Email) {
+		writeErr(w, 422, "validation", "Email noto'g'ri")
 		return
 	}
 	in.Username = strings.ToLower(strings.TrimSpace(in.Username))
@@ -151,11 +160,15 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	colors := []string{"#F59E0B", "#3B82F6", "#EC4899", "#10B981", "#8B5CF6", "#EF4444", "#06B6D4"}
 	color := colors[len(in.Username)%len(colors)]
 	id := db.NewID("u")
-	_, err = s.db.Exec(`INSERT INTO users (id,username,password_hash,full_name,role,subject,grades,region,avatar_color,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)`,
-		id, in.Username, hash, in.FullName, in.Role, in.Subject, in.Grades, in.Region, color, now())
+	_, err = s.db.Exec(`INSERT INTO users (id,username,password_hash,full_name,role,subject,grades,region,avatar_color,email,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+		id, in.Username, hash, in.FullName, in.Role, in.Subject, in.Grades, in.Region, color, nullStr(in.Email), now())
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
-			writeErr(w, 409, "conflict", "Bu username band")
+			msg := "Bu username band"
+			if strings.Contains(err.Error(), "email") {
+				msg = "Bu email band"
+			}
+			writeErr(w, 409, "conflict", msg)
 			return
 		}
 		internalErr(w, err)
@@ -166,22 +179,42 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Username string `json:"username"`
+		Login    string `json:"login"`    // username yoki email
+		Username string `json:"username"` // eski mijozlar (mobil ilova)
 		Password string `json:"password"`
 	}
 	if !decode(w, r, &in) {
 		return
 	}
+	login := strings.ToLower(strings.TrimSpace(in.Login))
+	if login == "" {
+		login = strings.ToLower(strings.TrimSpace(in.Username))
+	}
+	col := "username"
+	if strings.Contains(login, "@") {
+		col = "email"
+	}
 	var id, hash string
-	err := s.db.QueryRow(`SELECT id,password_hash FROM users WHERE username=?`, strings.ToLower(strings.TrimSpace(in.Username))).Scan(&id, &hash)
+	var blocked, pwSet bool
+	err := s.db.QueryRow(`SELECT id,password_hash,blocked,password_set FROM users WHERE `+col+`=?`, login).Scan(&id, &hash, &blocked, &pwSet)
+	if err == nil && !pwSet {
+		// Google orqali ochilgan, parol hali o'rnatilmagan hisob
+		writeErr(w, 401, "google_only", "Bu hisob Google orqali ochilgan. Google bilan kiring — keyin parol o'rnatishingiz mumkin.")
+		return
+	}
 	if err != nil || !auth.CheckPassword(hash, in.Password) {
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			internalErr(w, err)
 			return
 		}
-		writeErr(w, 401, "unauthorized", "Username yoki parol noto'g'ri")
+		writeErr(w, 401, "unauthorized", "Login yoki parol noto'g'ri")
 		return
 	}
+	if blocked {
+		writeErr(w, 403, "blocked", "Hisobingiz bloklangan")
+		return
+	}
+	s.promoteAdmin(id)
 	s.respondAuth(w, 200, id)
 }
 
@@ -196,6 +229,7 @@ func (s *Server) respondAuth(w http.ResponseWriter, status int, id string) {
 		internalErr(w, err)
 		return
 	}
+	s.withPrivate(&u)
 	writeJSON(w, status, authResp{Token: tok, User: u})
 }
 
@@ -205,6 +239,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		internalErr(w, err)
 		return
 	}
+	s.withPrivate(&u)
 	writeJSON(w, 200, u)
 }
 
