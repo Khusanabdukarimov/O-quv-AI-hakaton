@@ -1,0 +1,55 @@
+# Trend watching manbalari (Kontent-zavod, 0 · Fundament)
+# Format:  platforma | akkaunt yoki URL | rol | loyiha
+#   platforma: telegram | youtube | site   (instagram — keyinroq, pullik parser kerak)
+#   rol: oz (o'zimiz) | raqobatchi | qoshni (auditoriyamiz o'qiydi) | trend-lider (istalgan nisha, viral)
+#   loyiha: ustoz (@Ustoz_kundaligi) | pedagog (Zamonaviy Pedagog kursi)
+# '#' bilan boshlangan qator o'chirilgan hisoblanadi.
+
+# --- O'zimiz (taqqoslash uchun) ---
+telegram | @Ustoz_kundaligi        | oz          | ustoz
+# telegram | @apMohir                | oz          | tarix   # o'chirildi: tarix loyihasi kerak emas
+telegram | @Mohirspeaks            | oz          | pedagog
+
+# --- Telegram: o'qituvchilar / pedagogika (qo'shni va raqobatchi) ---
+telegram | @MuallimMuhammad        | raqobatchi  | ustoz
+# telegram | @light_upon_light2      | qoshni      | ustoz   # o'chirildi: yopiq kanal, veb-ko'rinish yo'q
+# telegram | @zp_jamoasi             | qoshni      | pedagog   # o'chirildi: yopiq kanal
+telegram | @sandiqchamiz           | qoshni      | ustoz
+telegram | @FirdavsNizomov         | qoshni      | ustoz
+telegram | @jalilovqaydlar         | qoshni      | ustoz
+telegram | @suvaydo                | qoshni      | ustoz
+telegram | @hilolnashr             | qoshni      | ustoz
+telegram | @humoyunsabirov         | qoshni      | pedagog
+telegram | @dilarakamiledu         | qoshni      | pedagog
+telegram | @jamshidbekizzatulloh   | qoshni      | ustoz
+telegram | @iqtisodchi_kundaligi   | qoshni      | ustoz
+telegram | @nazokat_profgid        | qoshni      | pedagog
+telegram | @arofat_sheraliyeva     | qoshni      | pedagog
+telegram | @oqituvchi              | raqobatchi  | ustoz
+# telegram | @ustoz                  | raqobatchi  | ustoz   # o'chirildi: yopiq kanal
+# telegram | @METODIK_YORDAM         | raqobatchi  | pedagog   # o'chirildi: 2025-01 dan beri post yo'q
+# telegram | @ziyoli_ustozlarga      | raqobatchi  | ustoz   # o'chirildi: 2023 dan beri post yo'q
+telegram | @TalimUz                | trend-lider | ustoz
+
+# --- Telegram: tarix ---
+# telegram | @tarixolimpiada         | raqobatchi  | tarix   # o'chirildi: tarix loyihasi kerak emas
+# telegram | @tarix_tilsimi          | raqobatchi  | tarix   # o'chirildi: tarix loyihasi kerak emas
+# telegram | @tarixdandars1          | raqobatchi  | tarix   # o'chirildi: yopiq kanal
+# telegram | @afina_online_academy   | raqobatchi  | tarix   # o'chirildi: tarix loyihasi kerak emas
+
+# --- YouTube ---
+# youtube  | @salomtarix             | raqobatchi  | tarix   # o'chirildi: tarix loyihasi kerak emas
+# youtube  | @heimlershistory        | raqobatchi  | tarix   # o'chirildi: tarix loyihasi kerak emas
+# youtube  | @OverSimplified         | trend-lider | tarix   # o'chirildi: tarix loyihasi kerak emas
+# youtube  | @KingsandGenerals       | trend-lider | tarix   # o'chirildi: tarix loyihasi kerak emas
+youtube  | @edutopia               | trend-lider | pedagog
+youtube  | @cultofpedagogy         | qoshni      | pedagog
+youtube  | @aliabdaal              | trend-lider | pedagog
+
+# --- Saytlar (RSS) ---
+# 5-ustun (ixtiyoriy): kalit so'zlar — faqat shular bor maqolalar olinadi
+site     | https://www.cultofpedagogy.com/feed/    | qoshni      | pedagog
+site     | https://www.teachthought.com/feed/      | qoshni      | pedagog
+# site     | https://www.historyextra.com/feed/      | trend-lider | tarix   # o'chirildi: tarix loyihasi kerak emas
+# site     | https://www.smithsonianmag.com/rss/history/ | trend-lider | tarix   # o'chirildi: tarix loyihasi kerak emas
+site     | https://www.gazeta.uz/oz/rss/           | qoshni      | ustoz | ta'lim,maktab,o'qituvchi,ustoz,o'quvchi,attestatsiya,dars,pedagog

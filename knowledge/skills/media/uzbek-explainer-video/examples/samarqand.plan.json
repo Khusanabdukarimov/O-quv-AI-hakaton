@@ -1,0 +1,33 @@
+{
+  "title": "Samarqand kecha va bugun",
+  "music": "music/bg.mp3",
+  "scenes": [
+    {"image": "img/01.jpg", "layout": "intro", "kicker": "1 daqiqa",
+     "prompt": "ancient ruins of Afrasiyab hill at golden hour, crumbling mud-brick walls and arch, modern Samarkand in the distance, warm sunset sky, empty space on the left",
+     "title": "Samarqand\nkecha va bugun", "subtitle": "Savdo va meros Samarqand qiyofasini shakllantirgan",
+     "tags": ["Afrosiyob", "Buyuk Ipak yo‘li", "Registon"], "lines": []},
+    {"image": "img/02.jpg", "layout": "title_left", "title": "Afrosiyob siri",
+     "prompt": "Afrasiyab ruins under dramatic cloudy sky, dusty atmosphere, wide shot, empty space on the left",
+     "lines": [{"text": "Afrosiyob xarobalari Samarqandning qadimiy tarixidan darak beradi.", "audio": "vo/02_01.mp3"},
+               {"text": "Qadimda bu shaharni nima shu qadar mashhur qilgan?", "audio": "vo/02_02.mp3"}]},
+    {"image": "img/03.jpg", "layout": "photo", "zoom": "in", "pan": 0.2,
+     "prompt": "bustling medieval Silk Road bazaar in Samarkand, camel caravans, merchants trading silk, paper and spices, blue-domed madrasas behind, sunny",
+     "lines": [{"text": "Karvonlar ipak, qog‘oz va ziravorlarni Samarqand bozorlariga olib kelgan.", "audio": "vo/03_01.mp3"},
+               {"text": "Savdo tufayli hunarmandchilik rivojlangan, shaharda turli madaniyatlar o‘zaro ta’sirlashgan.", "audio": "vo/03_02.mp3"},
+               {"text": "Samarqand Buyuk Ipak yo‘lining muhim savdo markazlaridan biri bo‘lgan.", "audio": "vo/03_03.mp3"}]},
+    {"image": "img/04.jpg", "layout": "title_right", "title": "Temuriy davr\nobidalari", "blur": true,
+     "notes": ["1370: poytaxt Samarqand", "Registon: keyingi asrlarda shakllangan"], "notes_follow_lines": true,
+     "prompt": "Timurid era stone walls and turquoise domes, intricate tilework, soft haze, empty space on the right",
+     "lines": [{"text": "Amir Temur 1370-yilda Samarqandni davlatining poytaxtiga aylantirdi.", "say": "Amir Temur ming uch yuz yetmishinchi yilda Samarqandni davlatining poytaxtiga aylantirdi.", "audio": "vo/04_01.mp3"},
+               {"text": "Bibixonim masjidi Amir Temur davrida qurilgan, Registon ansambli esa keyingi asrlarda shakllangan.", "audio": "vo/04_02.mp3"}]},
+    {"image": "img/05.jpg", "layout": "photo",
+     "prompt": "modern Samarkand street beside historic madrasa, local guide in traditional chapan talking to two tourists, craftsman restoring tiles, bright day",
+     "lines": [{"text": "Bugun Samarqandda tarixiy obidalar zamonaviy ko‘chalar bilan yonma-yon turadi.", "audio": "vo/05_01.mp3"}]},
+    {"image": "img/05.jpg", "layout": "bullets", "title": "Meros kelajakka\nyetadi", "items_follow_lines": false,
+     "items": ["Obidalar yonma-yon ko‘chalar", "Meros sayyohlarni jalb etadi", "Tadbirkorlik qo‘llab-quvvatlanadi", "Ta’mir kelajak avlodlarga yordam beradi"],
+     "lines": [{"text": "Merosni asrash sayyohlarni jalb etib, mahalliy tadbirkorlikni qo‘llab-quvvatlaydi.", "audio": "vo/06_01.mp3"},
+               {"text": "Tarixiy binolarni ta’mirlash ularning kelajak avlodlarga yetib borishiga yordam beradi.", "audio": "vo/06_02.mp3"}]},
+    {"image": "img/05.jpg", "layout": "outro", "kicker": "Esda qolsin",
+     "text": "Samarqand Ipak yo‘lidagi mavqei va hukmdorlar bunyodkorligi bilan yuksaldi.", "footer": "Samarqand kecha va bugun", "lines": []}
+  ]
+}

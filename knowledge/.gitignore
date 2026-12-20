@@ -1,0 +1,7 @@
+.DS_Store
+.env*
+*credentials*
+**/store/
+**/pdf/
+__pycache__/
+*.png.tmp

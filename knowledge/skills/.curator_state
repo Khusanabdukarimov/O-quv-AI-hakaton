@@ -1,0 +1,9 @@
+{
+  "last_report_path": "/Users/moxirmirzaxmedov/.hermes/logs/curator/20261213-094743",
+  "last_run_at": "2026-12-13T09:47:43.860876+00:00",
+  "last_run_duration_seconds": 0.480849,
+  "last_run_summary": "auto: 3 marked stale; llm: skipped (consolidation off)",
+  "last_run_summary_shown_at": null,
+  "paused": false,
+  "run_count": 4
+}

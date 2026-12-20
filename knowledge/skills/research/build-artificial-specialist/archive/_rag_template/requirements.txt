@@ -1,0 +1,27 @@
+# Default backend: OpenRouter (proxies Google Gemini via OpenAI-compatible API)
+openai>=1.0.0
+numpy>=1.26.0
+
+# Phase-1 formats (Text + PDF text + images including HEIC)
+pypdf>=4.0.0
+pillow>=10.0.0
+pillow-heif>=0.13.0
+
+# Alternative backend: direct Gemini via AI Studio key
+# google-generativeai>=0.7.0
+
+# Alternative backend: local BGE-M3 (offline, no key)
+# sentence-transformers>=2.7.0
+# torch>=2.2.0
+
+# Phase-2 (install on demand, NOT pulled by default):
+#   python-docx     — .docx
+#   python-pptx     — .pptx
+#   openpyxl        — .xlsx
+#   trafilatura     — .html main-content extraction
+#   striprtf        — .rtf
+#   ebooklib        — .epub
+#   pylatexenc      — .tex
+#   extract-msg     — .msg
+#   pdf2image       — scanned-PDF rasterization for OCR
+#   openai-whisper  — local audio transcription (large model ~3GB)

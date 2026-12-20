@@ -1,0 +1,81 @@
+[
+ {
+  "id": "edutopia",
+  "name": "Edutopia",
+  "index": "https://www.edutopia.org/sitemap.xml",
+  "child_regex": "/post-sitemap\\d*\\.xml",
+  "take_last": 2,
+  "url_pattern": "edutopia\\.org/article/"
+ },
+ {
+  "id": "cultofpedagogy",
+  "name": "Cult of Pedagogy",
+  "wpfeed": "https://www.cultofpedagogy.com/feed/",
+  "url_pattern": "cultofpedagogy\\.com/"
+ },
+ {
+  "id": "teachthought",
+  "name": "TeachThought",
+  "wpfeed": "https://www.teachthought.com/feed/",
+  "url_pattern": "teachthought\\.com/"
+ },
+ {
+  "id": "ascd",
+  "name": "ASCD",
+  "listing": [
+   "https://www.ascd.org/blogs",
+   "https://www.ascd.org/el"
+  ],
+  "link_regex": "href=\"(/(?:blogs|el/articles)/[a-z0-9\\-]+)\"",
+  "base": "https://www.ascd.org",
+  "url_pattern": "ascd\\.org/(blogs|el/articles)/"
+ },
+ {
+  "id": "learningscientists",
+  "name": "The Learning Scientists",
+  "sitemaps": [
+   "https://www.learningscientists.org/sitemap.xml"
+  ],
+  "url_pattern": "learningscientists\\.org/blog/20\\d\\d/"
+ },
+ {
+  "id": "eef",
+  "name": "Education Endowment Foundation",
+  "sitemaps": [
+   "https://educationendowmentfoundation.org.uk/sitemaps-2-section-news-2-sitemap-p1.xml",
+   "https://educationendowmentfoundation.org.uk/sitemaps-2-section-news-2-sitemap-p2.xml",
+   "https://educationendowmentfoundation.org.uk/sitemaps-2-section-news-2-sitemap-p3.xml"
+  ],
+  "url_pattern": "/news/[a-z0-9]"
+ },
+ {
+  "id": "edweek",
+  "name": "Education Week",
+  "monthly": "https://www.edweek.org/sitemap-{ym}.xml",
+  "months": 3,
+  "url_pattern": "edweek\\.org/(teaching-learning|leadership|technology|student-well-being)/"
+ },
+ {
+  "id": "facultyfocus",
+  "name": "Faculty Focus",
+  "wpfeed": "https://www.facultyfocus.com/feed/",
+  "url_pattern": "facultyfocus\\.com/articles/"
+ },
+ {
+  "id": "merlot",
+  "name": "MERLOT Pedagogy Portal",
+  "rss": [
+   "https://www.merlot.org/merlot/materials.rss"
+  ],
+  "url_pattern": ".",
+  "min_date": "2025-01-01"
+ },
+ {
+  "id": "vanderbilt",
+  "name": "Vanderbilt Center for Teaching",
+  "rss": [
+   "https://www.vanderbilt.edu/tav/feed/"
+  ],
+  "url_pattern": "vanderbilt\\.edu/"
+ }
+]

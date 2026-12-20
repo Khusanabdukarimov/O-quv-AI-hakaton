@@ -1,0 +1,19 @@
+{
+  "person": "solokumi",
+  "display_name": "Kumar & Solo",
+  "channel": "solokumi",
+  "source": "https://t.me/s/solokumi",
+  "sources": [
+    "telegram:@solokumi"
+  ],
+  "language": "ru",
+  "post_count": 368,
+  "first_id": 3,
+  "last_id": 467,
+  "date_range": [
+    "2023-04-03",
+    "2026-09-17"
+  ],
+  "skipped_count": 4,
+  "scraped_at": "2026-09-21T13:59:08.186611+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "VIDEO NOMI",
+  "music": "",
+  "scenes": [
+    {"image": "img/01.jpg", "layout": "intro", "kicker": "1 daqiqa", "title": "Katta nom\nikkinchi qator",
+     "subtitle": "Bir jumlalik tavsif", "tags": ["Teg 1", "Teg 2", "Teg 3"], "prompt": "", "lines": []},
+    {"image": "img/02.jpg", "layout": "title_left", "title": "Hook savol yoki bo‘lim nomi", "notes": [], "prompt": "",
+     "lines": [{"text": "Birinchi gap (subtitr).", "audio": "vo/02_01.mp3"}]},
+    {"image": "img/03.jpg", "layout": "cards", "title": "Uch qism / uch bosqich", "items": ["Birinchi", "Ikkinchi", "Uchinchi"],
+     "arrows": false, "cards_follow_lines": true, "prompt": "",
+     "lines": [{"text": "…", "audio": "vo/03_01.mp3"}, {"text": "…", "audio": "vo/03_02.mp3"}, {"text": "…", "audio": "vo/03_03.mp3"}]},
+    {"image": "img/04.jpg", "layout": "photo", "prompt": "", "lines": [{"text": "…", "audio": "vo/04_01.mp3"}]},
+    {"image": "img/05.jpg", "layout": "bullets", "title": "Xulosa nuqtalari", "items": ["…", "…", "…"], "prompt": "",
+     "lines": [{"text": "…", "audio": "vo/05_01.mp3"}]},
+    {"image": "img/05.jpg", "layout": "outro", "kicker": "Esda qolsin", "text": "Bir jumlalik asosiy xulosa.", "footer": "VIDEO NOMI", "lines": []}
+  ]
+}
