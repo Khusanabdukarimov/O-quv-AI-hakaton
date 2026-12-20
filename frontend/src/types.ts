@@ -1,6 +1,6 @@
 // Backend kontrakti: /backend/docs/api.md (v1). Maydonlar snake_case — serverdagidek.
 
-export type Role = 'teacher' | 'student' | 'admin'
+export type Role = 'teacher' | 'student'
 
 export interface UserBrief {
   id: string
@@ -22,9 +22,6 @@ export interface User extends UserBrief {
   videos_count: number
   is_following: boolean
   created_at: string
-  /** faqat o'z hisobida (/auth/me, kirish) */
-  email?: string
-  has_password?: boolean
 }
 
 export interface Post {
@@ -59,8 +56,6 @@ export interface Video {
   poster_gradient: string
   duration_sec: number
   subject: string
-  /** metod turi: "O'yin-metodlar", "Energayzerlar"… (bo'sh bo'lishi mumkin) */
-  category?: string
   grade: string
   tags: string[]
   chapters: Chapter[]
@@ -68,14 +63,6 @@ export interface Video {
   like_count: number
   comment_count: number
   liked: boolean
-  /** 0 — Bepul */
-  price_uzs?: number
-  /** ko'ruvchi sotib olganmi (server) */
-  purchased?: boolean
-  /** bepul / sotib olingan / muallif / admin — pay/payApi.ts */
-  can_watch?: boolean
-  /** true bo'lsa video_url bo'sh: avval sotib olish kerak */
-  locked?: boolean
   created_at: string
 }
 

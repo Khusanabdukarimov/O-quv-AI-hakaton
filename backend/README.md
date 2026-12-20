@@ -28,21 +28,6 @@ Bazani tozalash: `rm -rf data/`.
 | `UPLOAD_DIR` | `uploads` | Yuklangan fayllar papkasi |
 | `JWT_SECRET` | dev kaliti | Productionda albatta o'rnating |
 | `CORS_ORIGINS` | `*` | Vergul bilan: `http://localhost:5173,https://oquvai.uz` |
-| `GOOGLE_CLIENT_ID` | — | Google OAuth Web client ID. Bo'lmasa `/auth/google` `503 google_off` qaytaradi |
-| `ADMIN_PASSWORD` | `parol123` (faqat yangi bazada) | Har ishga tushganda `admin` foydalanuvchisi shu parol bilan (rol admin) ta'minlanadi |
-| `ADMIN_EMAILS` | — | Vergul bilan emaillar: shu emailli foydalanuvchi kirganda admin bo'ladi |
-| `OPENROUTER_API_KEY` | — | OpenRouter kaliti (OpenAI-mos `chat/completions`). Bor bo'lsa barcha AI shu orqali ishlaydi (Gemini dan ustun) |
-| `OPENROUTER_MODEL` | `openai/gpt-6-luna` | OpenRouter modeli |
-| `OPENROUTER_HARD_MODEL` | — | Ixtiyoriy kuchli model: Maslahatchi birinchi model xato bersa yoki `needs_expert` desa shunga o'tadi |
-| `AI_PROVIDER` | — | `openrouter` yoki `gemini` — provayderni majburlaydi (tanlangan provayder kaliti bo'lmasa `503 ai_off`) |
-| `GEMINI_API_KEY` | — | Google Gemini kaliti. OpenRouter kaliti ham, Gemini kaliti ham bo'lmasa AI yo'llari `503 ai_off` qaytaradi |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini modeli nomi |
-| `GEMINI_HARD_MODEL` | — | Gemini uchun ixtiyoriy kuchli model |
-
-## Maslahatchi kitoblari
-
-Kitoblarni `knowledge/books/` ga qo'ying, `python3 tools/ingest.py`, so'ng `knowledge/INGEST-REPORT.md` ni tekshiring va
-`POST /api/v1/admin/knowledge/reload` (yoki qayta ishga tushirish). To'liq qo'llanma: `knowledge/books/README.md`.
 
 ## Docker
 

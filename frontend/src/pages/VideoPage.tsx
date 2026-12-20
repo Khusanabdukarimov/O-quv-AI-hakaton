@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Video } from '../types'
 import { api, mediaUrl } from '../api'
 import { useAuth } from '../auth'
@@ -8,13 +8,9 @@ import { errMsg, fmtCount, fmtDuration, timeAgo } from '../utils'
 import { Avatar } from '../components/Avatar'
 import { Comments } from '../components/Comments'
 import { Empty } from '../components/Empty'
-import { PricePill } from '../components/PricePill'
 import { IconBack, IconHeart, IconShare } from '../components/Icons'
 import { Poster } from '../components/Poster'
 import { VideoCard } from '../components/VideoCard'
-import { Checkout } from '../pay/Checkout'
-import { canWatch } from '../pay/payApi'
-import { fmtPrice } from '../components/price'
 
 export function VideoPage() {
   const { id = '' } = useParams()
@@ -27,8 +23,6 @@ export function VideoPage() {
   const [chapter, setChapter] = useState(0)
   const [following, setFollowing] = useState<boolean | null>(null)
   const player = useRef<HTMLVideoElement>(null)
-  const [buyOpen, setBuyOpen] = useState(false)
-  const [sp, setSp] = useSearchParams()
 
   useEffect(() => {
     let live = true
@@ -43,11 +37,6 @@ export function VideoPage() {
     return () => { live = false }
   }, [id])
 
-  // ?sotib=1 — kartochkadagi "Sotib olish" tugmasidan kelganda oynani ochadi
-  useEffect(() => {
-    if (sp.get('sotib') === '1' && v && v.id === id) { setBuyOpen(true); sp.delete('sotib'); setSp(sp, { replace: true }) }
-  }, [sp, v, id, setSp])
-
   if (error) return <div className="page wide"><Empty title="Video topilmadi">{error} <Link to="/videolar" className="text-link">Videolarga qaytish</Link></Empty></div>
   if (!v) return <div className="page wide"><div className="skeleton player-skel" /></div>
 
@@ -61,15 +50,7 @@ export function VideoPage() {
     if (!user) { nav('/kirish'); return }
     try { const r = await api.follow(v.author.username, !following); setFollowing(r.following); toast(r.following ? "Obuna bo'ldingiz" : 'Obuna bekor qilindi') } catch (e) { toast(errMsg(e)) }
   }
-  const watchable = canWatch(v, user)
-  const paid = (v.price_uzs ?? 0) > 0
-  const buy = () => setBuyOpen(true)
-  const onPaid = () => {
-    setV((x) => x && { ...x, purchased: true, can_watch: true, locked: false })
-    api.video(v.id).then((x) => setV({ ...x, purchased: true, can_watch: true, locked: false })).catch(() => {})
-  }
   const seek = (i: number) => {
-    if (!watchable) { buy(); return }
     setChapter(i)
     if (player.current) { player.current.currentTime = v.chapters[i].start; player.current.play().catch(() => {}) }
   }
@@ -80,21 +61,10 @@ export function VideoPage() {
       <button className="link-btn back" onClick={() => nav(-1)}><IconBack width={16} height={16} /> Orqaga</button>
       <div className="video-layout">
         <div className="video-main">
-          {!watchable
-            ? <div className="player player-locked"><Poster v={v} big showDuration={false} />
-                <div className="lock-veil">
-                  <span className="lock-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
-                  <p>Bu pullik dars. To'liq ko'rish uchun sotib oling.</p>
-                  <button className="btn btn-accent buy-cta" onClick={buy} data-testid="buy-cta">Sotib olish · {fmtPrice(v.price_uzs)}</button>
-                </div>
-              </div>
-            : v.video_url
+          {v.video_url
             ? <video ref={player} className="player" src={mediaUrl(v.video_url)} poster={v.poster_url ? mediaUrl(v.poster_url) : undefined} controls playsInline />
             : <div className="player"><Poster v={v} big showDuration={false} /><span className="player-note">Namunaviy video · fayl yuklanmagan</span></div>}
-          <h1 className="video-title">{v.title}{v.kind === 'long' && (paid && watchable && v.purchased
-            ? <span className="price-pill video-price bought-pill" data-testid="bought">Sotib olingan</span>
-            : <PricePill price={v.price_uzs} className="video-price" />)}
-            {!watchable && <button className="btn btn-sm btn-accent buy-inline" onClick={buy}>Sotib olish</button>}</h1>
+          <h1 className="video-title">{v.title}</h1>
           <div className="video-bar">
             <div className="video-author">
               <Avatar user={v.author} size={40} />
@@ -141,7 +111,6 @@ export function VideoPage() {
             <Comments target={v.id} kind="video" onCount={(d) => setV((x) => x && { ...x, comment_count: x.comment_count + d })} />
           </section>
         </div>
-        <Checkout v={v} open={buyOpen} onClose={() => setBuyOpen(false)} onPaid={onPaid} />
         <aside className="video-side">
           <h2 className="section-title" style={{ marginBottom: 0 }}>Keyingi videolar</h2>
           {related.map((r) => <VideoCard key={r.id} v={r} compact />)}

@@ -24,10 +24,7 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router",
-      "expo-audio",
-      "expo-font",
-      "expo-asset"
+      "expo-router"
     ],
     "scheme": "oquvai",
     "experiments": {

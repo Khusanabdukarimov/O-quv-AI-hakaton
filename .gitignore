@@ -18,7 +18,3 @@ backend/uploads/
 backend/bin/
 *.db
 *.db-journal
-
-# Maslahatchi kitoblari (faqat README gitga kiradi)
-backend/knowledge/books/*
-!backend/knowledge/books/README.md

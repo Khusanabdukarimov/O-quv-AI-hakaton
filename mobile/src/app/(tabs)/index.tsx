@@ -1,6 +1,5 @@
-import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import { router } from 'expo-router';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { api, Post } from '@/api';
@@ -14,7 +13,6 @@ const MAX = 400;
 const FEEDS = [['all', 'Hammasi'], ['following', 'Obunalar']] as const;
 
 export default function FikrlarScreen() {
-  const tabH = useContext(BottomTabBarHeightContext) ?? 0;
   const { user } = useAuth();
   const [feed, setFeed] = useState<'all' | 'following'>('all');
   const [subject, setSubject] = useState('Barchasi');
@@ -44,7 +42,6 @@ export default function FikrlarScreen() {
     <View style={{ paddingTop: 16 }}>
       <View style={{ paddingHorizontal: 16, gap: 4, marginBottom: 14 }}>
         <Text style={T.h1}>Fikrlar</Text>
-        <PressableScale onPress={() => router.push('/ai')} accessibilityLabel="AI yordamchi" style={{ position: 'absolute', right: 16, top: 0, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: 999, backgroundColor: C.accentSoft }}><Icon name="zap" size={14} color={C.accentText} /><Text style={{ color: C.accentText, fontWeight: '600', fontSize: 13 }}>AI</Text></PressableScale>
         <Text style={{ color: C.text2, fontSize: 14 }}>O'qituvchilar tajriba, metod va savollarini ulashadigan joy.</Text>
       </View>
       {user ? (
@@ -80,7 +77,6 @@ export default function FikrlarScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <FlatList
-        contentContainerStyle={{ paddingBottom: tabH + 16 }}
         data={data?.items ?? []}
         keyExtractor={(p) => p.id}
         renderItem={({ item }) => <PostCard post={item} onChange={update} />}

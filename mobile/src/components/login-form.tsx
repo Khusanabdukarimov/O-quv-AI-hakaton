@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { USING_MOCK } from '@/api';
 import { useAuth } from '@/auth';
 import { C, SUBJECTS } from '@/theme';
 
@@ -46,11 +47,12 @@ export function LoginForm({ onDone }: { onDone?: () => void }) {
       <LinearGradient colors={['#4D6FE8', '#2F4FC7']} style={s.mark}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 18 }}>O</Text></LinearGradient>
       <View style={{ gap: 6 }}>
         <Text style={T.h1}>{mode === 'login' ? 'Qaytganingizdan xursandmiz' : "OquvAI'ga qo'shiling"}</Text>
+        <Text style={{ color: C.text2, fontSize: 14 }}>O'qituvchilar hamjamiyati: fikrlar, shorts va to'liq video darslar.</Text>
       </View>
       <Segmented items={MODES} value={mode} onChange={(m) => { setMode(m); setErr(null); }} />
       {mode === 'register' ? field('name', "To'liq ism", { placeholder: 'Ism Familiya', value: fullName, onChangeText: setFullName }) : null}
-      {field('user', mode === 'login' ? 'Email yoki username' : 'Username', { placeholder: mode === 'login' ? 'email@misol.uz' : '', autoCapitalize: 'none', autoCorrect: false, value: username, onChangeText: setUsername })}
-      {field('pass', 'Parol', { placeholder: 'Parol', secureTextEntry: true, value: password, onChangeText: setPassword, onSubmitEditing: submit })}
+      {field('user', 'Username', { placeholder: 'masalan: dilnoza', autoCapitalize: 'none', autoCorrect: false, value: username, onChangeText: setUsername })}
+      {field('pass', 'Parol', { placeholder: 'Kamida 6 belgi', secureTextEntry: true, value: password, onChangeText: setPassword, onSubmitEditing: submit })}
       {mode === 'register' ? (
         <View style={{ gap: 6 }}>
           <Text style={T.label}>Faningiz</Text>
@@ -59,6 +61,11 @@ export function LoginForm({ onDone }: { onDone?: () => void }) {
       ) : null}
       {err ? <Text style={s.err}>{err}</Text> : null}
       <Button title={busy ? 'Kuting…' : mode === 'login' ? 'Kirish' : "Ro'yxatdan o'tish"} onPress={submit} disabled={busy || !username || !password} />
+      <Pressable style={s.hint} onPress={() => { setMode('login'); setUsername('dilnoza'); setPassword('parol123'); }}>
+        <Text style={{ color: C.text2, fontSize: 13 }}>
+          Sinab ko'rish: <Text style={{ color: C.accentText, fontWeight: '600' }}>dilnoza / parol123</Text>{USING_MOCK ? ' · demo rejim' : ''}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -68,4 +75,5 @@ const s = StyleSheet.create({
   input: { backgroundColor: C.surface, borderRadius: 12, paddingHorizontal: 14, height: 46, fontSize: 16, color: C.text, borderWidth: 1, borderColor: C.hairlineStrong },
   inputFocus: { borderColor: C.accent },
   err: { color: C.danger, backgroundColor: 'rgba(220,62,66,0.08)', padding: 10, borderRadius: 10, overflow: 'hidden', fontSize: 13 },
+  hint: { backgroundColor: C.surface2, padding: 12, borderRadius: 12 },
 });

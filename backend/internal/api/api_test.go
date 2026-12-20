@@ -108,7 +108,7 @@ func TestFlow(t *testing.T) {
 
 	var shorts list[Video]
 	call(t, ts, "GET", "/videos?kind=short", "", nil, &shorts)
-	if len(shorts.Items) != 9 { // 4 namunaviy + 5 ta haqiqiy vertikal metod videosi (db/real_videos.json)
+	if len(shorts.Items) != 4 {
 		t.Fatalf("shorts: %d", len(shorts.Items))
 	}
 	if c := call(t, ts, "POST", "/videos", a.Token, map[string]any{"kind": "short", "title": "uzun", "duration_sec": 300}, nil); c != 422 {

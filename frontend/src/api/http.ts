@@ -1,7 +1,6 @@
 import type { Api } from './types'
 import { ApiError } from './types'
 import { getToken } from './token'
-import { sampleAnswer, sampleChat } from './aiSamples'
 
 export const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -33,20 +32,9 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 const u = encodeURIComponent
 
 export const httpApi: Api = {
-  login: (login, password) => req('POST', '/auth/login', { login, password }),
+  login: (username, password) => req('POST', '/auth/login', { username, password }),
   register: (input) => req('POST', '/auth/register', input),
   me: () => req('GET', '/auth/me'),
-  googleLogin: (id_token) => req('POST', '/auth/google', { id_token }),
-  changePassword: (old_password, new_password) => req('POST', '/users/me/password', { old_password, new_password }),
-
-  adminStats: () => req('GET', '/admin/stats'),
-  adminUsers: (q) => req('GET', '/admin/users' + qs({ q, limit: 50 })),
-  adminPatchUser: (id, patch) => req('PATCH', `/admin/users/${u(id)}`, patch),
-  adminCreateUser: (input) => req('POST', '/admin/users', input),
-  adminResetPassword: (id) => req('POST', `/admin/users/${u(id)}/reset-password`),
-  adminVideos: (q = {}) => req('GET', '/admin/videos' + qs({ limit: 50, ...q })),
-  adminPatchVideo: (id, patch) => req('PATCH', `/admin/videos/${u(id)}`, patch),
-  adminDeleteVideo: (id) => req('DELETE', `/admin/videos/${u(id)}`),
 
   users: (q = {}) => req('GET', '/users' + qs(q)),
   user: (username) => req('GET', `/users/${u(username)}`),
@@ -63,30 +51,11 @@ export const httpApi: Api = {
   addPostComment: (id, text) => req('POST', `/posts/${u(id)}/comments`, { text }),
 
   videos: (q = {}) => req('GET', '/videos' + qs({ limit: 50, ...q })),
-  videoCategories: () => req('GET', '/videos/categories'),
   video: (id) => req('GET', `/videos/${u(id)}`),
   likeVideo: (id, on) => req(on ? 'POST' : 'DELETE', `/videos/${u(id)}/like`),
   videoComments: (id) => req('GET', `/videos/${u(id)}/comments?limit=50`),
   addVideoComment: (id, text) => req('POST', `/videos/${u(id)}/comments`, { text }),
   deleteComment: (id) => req('DELETE', `/comments/${u(id)}`),
-
-  // AI kaliti serverda o'rnatilmagan bo'lsa — namuna javob ("Namuna javob" belgisi bilan ko'rsatiladi)
-  assist: async (input) => {
-    try {
-      return await req('POST', '/ai/assist', input)
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'ai_off') return sampleAnswer(input)
-      throw e
-    }
-  },
-  chat: async (messages) => {
-    try {
-      return await req('POST', '/ai/chat', { messages })
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'ai_off') return sampleChat(messages)
-      throw e
-    }
-  },
 }
 
 /** Backend javob beradimi? (2 soniya kutadi) */

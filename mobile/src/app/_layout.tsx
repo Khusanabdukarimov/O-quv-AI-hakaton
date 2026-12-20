@@ -23,8 +23,6 @@ export default function RootLayout() {
           <Stack.Screen name="user/[username]" options={{ title: 'Profil' }} />
           <Stack.Screen name="post/[id]" options={{ title: 'Fikr' }} />
           <Stack.Screen name="video/[id]" options={{ title: '' }} />
-          <Stack.Screen name="ai" options={{ title: 'AI' }} />
-          <Stack.Screen name="ai-video" options={{ title: 'AI video dars' }} />
           <Stack.Screen name="login" options={{ title: 'Kirish', presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.9] }} />
         </Stack>
       </AuthProvider>

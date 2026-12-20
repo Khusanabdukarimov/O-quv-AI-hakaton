@@ -1,5 +1,4 @@
-import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { api } from '@/api';
@@ -9,7 +8,6 @@ import { useLoad } from '@/lib/use-load';
 import { C, VIDEO_CATS } from '@/theme';
 
 export default function VideolarScreen() {
-  const tabH = useContext(BottomTabBarHeightContext) ?? 0;
   const [cat, setCat] = useState('Hammasi');
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -25,7 +23,6 @@ export default function VideolarScreen() {
 
   return (
     <FlatList
-        contentContainerStyle={{ paddingBottom: tabH + 16 }}
       data={data?.items ?? []}
       keyExtractor={(v) => v.id}
       renderItem={({ item }) => <VideoCard video={item} />}

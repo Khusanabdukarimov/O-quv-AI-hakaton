@@ -1,6 +1,5 @@
-import { BottomTabBarHeightContext } from 'expo-router/tabs';
 import { router } from 'expo-router';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { api, Post, User, Video } from '@/api';
@@ -19,7 +18,6 @@ const TABS = [['posts', 'Fikrlar'], ['shorts', 'Shorts'], ['videos', 'Videolar']
 type Row = { kind: 'post'; p: Post } | { kind: 'video'; v: Video } | { kind: 'grid'; vs: Video[] };
 
 export function ProfileView({ username, own }: { username: string; own?: boolean }) {
-  const tabH = useContext(BottomTabBarHeightContext) ?? 0;
   const { user: me, logout } = useAuth();
   const [tab, setTab] = useState<Tab>('posts');
   const prof = useLoad(() => api.user(username), [username, me?.username]);
@@ -52,7 +50,6 @@ export function ProfileView({ username, own }: { username: string; own?: boolean
 
   return (
     <FlatList
-        contentContainerStyle={{ paddingBottom: tabH + 16 }}
       data={list.data ?? []}
       keyExtractor={(r, i) => (r.kind === 'post' ? r.p.id : r.kind === 'video' ? r.v.id : `g${i}`)}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => { prof.reload(); list.reload(); }} tintColor={C.text3} />}
